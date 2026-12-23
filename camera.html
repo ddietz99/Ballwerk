@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ballwerk · Kamera-Test</title>
+<meta name="description" content="Lokaler Kamera-Test zur Ballverfolgung auf der sechsfach nummerierten Trainingsmatte.">
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#1a251f;--panel2:#233329;--line:#3b4c40;--text:#f2f8f2;--muted:#a9baaf;--lime:#c8fb68;--mint:#73dfcf;--warn:#ffc681;--error:#ff938b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#294331 0,transparent 60%),var(--bg);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.08;letter-spacing:-.05em}h2{font-size:1.2rem;letter-spacing:-.02em}h3{font-size:1rem}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:680}button:hover:not(:disabled){background:#34493a;border-color:#819d76}button.primary{background:var(--lime);color:#17260d;border-color:var(--lime)}button.primary:hover:not(:disabled){background:#deff9d}button:disabled{opacity:.4;cursor:not-allowed}button.ghost{background:transparent}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--lime);outline-offset:4px}a{color:var(--lime);text-decoration:none;font-weight:700}a:hover{text-decoration:underline}.topbar{border-bottom:1px solid var(--line);background:#111b15}.nav{max-width:1370px;padding:14px 24px;margin:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.brand{font-size:1.47rem;font-weight:900;letter-spacing:-.055em;display:flex;align-items:center;gap:10px;color:var(--text)}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--lime);color:#1c2d0f;transform:rotate(-6deg);font-weight:1000}.nav .spacer{flex:1}.nav a{font-size:.95rem}.shell{max-width:1370px;margin:auto;padding:28px 24px 50px}.intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:21px}.eyebrow{color:var(--lime);font-weight:800;letter-spacing:.11em;text-transform:uppercase;font-size:.79rem;margin-bottom:7px}.intro p{color:var(--muted);margin-top:7px;max-width:720px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:18px;align-items:start}.stack{display:grid;gap:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}.pad{padding:18px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.caption{color:var(--muted);font-size:.9rem}.status{font-size:.83rem;font-weight:780;border-radius:999px;padding:6px 11px;background:#25362c;border:1px solid #475e4c;color:var(--muted);white-space:nowrap}.status.good{color:var(--lime);border-color:#6c9a51;background:#293d27}.status.warn{color:var(--warn);border-color:#876741;background:#433629}.status.error{color:var(--error);border-color:#7c4843;background:#432c27}.camera-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.viewfinder{position:relative;background:#0e1612;min-height:270px;display:grid;place-items:center;overflow:hidden}.viewfinder canvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;touch-action:manipulation}.viewfinder canvas[hidden]{display:none}.viewfinder .placeholder{min-height:300px;display:grid;align-content:center;justify-items:center;gap:10px;text-align:center;padding:26px}.placeholder[hidden]{display:none}.camera-symbol{width:68px;height:68px;display:grid;place-items:center;border-radius:18px;background:#293d2b;border:1px solid #55754d;color:var(--lime);font-size:2.5rem}.placeholder p{max-width:410px}.camera-footer{padding:15px 18px;border-top:1px solid var(--line);display:grid;gap:10px}.camera-footer button{flex:1;min-width:125px}.instruction{border-left:4px solid var(--lime);background:#283a28;padding:12px 14px;border-radius:8px;display:grid;gap:4px}.instruction strong{color:var(--lime)}.instruction.warn{border-left-color:var(--warn);background:#40352a}.instruction.warn strong{color:var(--warn)}.map{width:100%;height:auto;max-width:500px;margin:0 auto;display:block}.map-caption{text-align:center;color:var(--muted);font-size:.84rem}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{min-width:0;background:#25352a;border:1px solid var(--line);border-radius:12px;padding:10px 9px}.stat strong{display:block;font-size:clamp(1.2rem,4vw,1.65rem);letter-spacing:-.04em;color:var(--lime);font-variant-numeric:tabular-nums}.stat span{display:block;font-size:.78rem;color:var(--muted);line-height:1.2}.steps{display:grid;gap:8px}.step{display:flex;align-items:flex-start;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#1c2b22}.step.active{background:#2c402a;border-color:#7f9e59}.step.done{background:#273a2a;border-color:#4e754b}.step-number{display:grid;place-items:center;width:27px;height:27px;background:#34483a;border-radius:7px;font-size:.84rem;font-weight:800;flex:none}.step.active .step-number,.step.done .step-number{background:var(--lime);color:#1b2b0e}.step strong{font-size:.95rem}.step p{font-size:.84rem;color:var(--muted);margin-top:2px}.field{display:grid;gap:7px}.field label{color:var(--muted);font-size:.9rem;font-weight:650}.field select{width:100%}.field input[type=range]{width:100%;accent-color:var(--lime);cursor:pointer}.target-banner{background:linear-gradient(100deg,#39532c,#263c28);border:1px solid #72994f;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}.target-num{background:var(--lime);color:#18270e;font-size:2rem;font-weight:900;width:58px;height:58px;display:grid;place-items:center;border-radius:13px;flex:none}.target-banner strong{font-size:1.15rem}.target-banner p{font-size:.86rem;color:#bfd0b5;margin-top:3px}.trail{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.trail span{display:grid;place-items:center;min-width:30px;height:30px;padding:2px 7px;background:#2c3c31;border-radius:8px;border:1px solid var(--line);color:var(--muted);font-weight:750}.trail span.active{border-color:var(--lime);color:var(--lime);background:#34472a}.trail span.done{background:#54763d;color:#fff;border-color:#77995c}.notice{padding:11px 13px;background:#28372c;border:1px solid #475a48;border-radius:12px;font-size:.88rem;color:#d4e2d5}.notice strong{color:var(--text)}.notice.warn{background:#40352a;border-color:#785d3a;color:#ffdbb2}.privacy{display:flex;align-items:start;gap:9px;color:var(--muted);font-size:.88rem}.footer{margin-top:25px;color:var(--muted);font-size:.84rem}.viewfinder .tag{position:absolute;top:10px;left:10px;background:#101b14df;color:#dae7dc;border:1px solid #5b7960;border-radius:999px;padding:4px 9px;font-size:.78rem;font-weight:700;pointer-events:none}.viewfinder .tag[hidden]{display:none}video[hidden]{display:none}.cam-error{color:var(--warn);font-size:.9rem}.cam-error:empty{display:none}.cal-number{font-size:1.1rem;font-weight:850;color:var(--lime)}.settings-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:.85rem;padding:8px 11px}.preview-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.shell{padding:21px 13px 35px}.nav{gap:12px;padding:12px 14px}.nav .spacer{min-width:0}.nav a{font-size:.83rem}.brand{font-size:1.3rem}.logo{width:32px;height:32px}.camera-head,.camera-footer,.pad{padding:14px}.viewfinder{min-height:230px}.viewfinder .placeholder{min-height:230px}.viewfinder canvas{max-height:65vh}.settings-two{grid-template-columns:1fr 1fr}.stats .stat{padding:9px 7px}.stat span{font-size:.75rem}.target-num{width:51px;height:51px}}
+@media(max-width:400px){.settings-two{grid-template-columns:1fr}.nav{gap:8px}.nav button{font-size:.78rem}.stats{gap:5px}.camera-footer button{min-width:100px;font-size:.85rem}.target-banner{gap:8px}.target-banner strong{font-size:1rem}}
+.install-btn[hidden]{display:none!important}.install-btn{white-space:nowrap;color:var(--lime);border-color:#65884d}.pwa-dialog{background:#1a251f;color:#f2f8f2;border:1px solid #49634e;border-radius:16px;padding:20px;width:min(440px,calc(100% - 26px));max-width:100%}.pwa-dialog::backdrop{background:#0009}.pwa-dialog h2{margin:0 0 10px}.pwa-dialog p{margin:0 0 15px}.pwa-dialog button{float:right}</style>
+<meta name="theme-color" content="#17241c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icons/ballwerk-192.png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><script defer src="./pwa.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="nav"><a class="brand" href="./index.html" id="homeLink"><span class="logo">B</span> ballwerk<span style="color:var(--lime)">.</span></a><a href="./index.html" id="trainingLink">Zum Training</a><div class="spacer"></div><button id="installApp" class="ghost small install-btn">App installieren</button></div></header>
+<main class="shell">
+<div class="intro"><div><div class="eyebrow">Kamera-Test · experimentell</div><h1>Ballbewegung erkennen</h1><p>Teste euren mehrfarbigen Ball auf der Matte mit sechs Positionen (ca. 90 × 60 cm).</p></div><span class="status" id="cameraState">Kamera aus</span></div>
+<div class="layout">
+<div class="stack">
+<div class="panel"><div class="camera-head"><div><h2>Live-Kamera</h2><p class="caption" id="cameraSub">Stelle das Gerät stabil auf und richte es auf die gesamte Matte.</p></div><span class="status" id="trackingState">Nicht gestartet</span></div>
+<div class="viewfinder" id="viewfinder"><div class="placeholder" id="placeholder"><div class="camera-symbol">◉</div><h2>Bereit zum Kameratest?</h2><p class="caption">Rückkamera, möglichst steil von oben. Die ganze Matte und der Ball müssen im Bild bleiben.</p><button class="primary" id="startCam">Kamera einschalten</button></div><canvas id="videoCanvas" width="640" height="480" hidden tabindex="0" aria-label="Kamerabild; bei Kalibrierung die Mitte des Balls antippen"></canvas><span class="tag" id="liveTag" hidden>LIVE · nur auf diesem Gerät</span><video id="cameraVideo" muted playsinline hidden></video></div>
+<div class="camera-footer"><div class="instruction" id="calInstruction"><strong id="calTitle">Schritt 1: Kamera starten</strong><p id="calText">Der Browser fragt dich nach der Kamerafreigabe. Ton wird nicht erfasst.</p></div><div id="camError" class="cam-error" role="status"></div><div class="row"><button id="stopCam" disabled>Kamera ausschalten</button><button id="resetCal" disabled>Neu kalibrieren</button><button id="switchCam" disabled>Kamera wechseln</button></div><p class="privacy"><span aria-hidden="true">🔒</span><span>Die App verarbeitet die einzelnen Bilder live im Arbeitsspeicher. Sie speichert keine Bilder oder Videos und sendet sie nicht ins Internet. Beim Verlassen des Tabs wird die Kamera ausgeschaltet.</span></p></div></div>
+<div class="panel pad stack"><h2>So richtest du die Matte ein</h2><div class="steps" id="setupSteps"><div class="step active" data-stage="0"><span class="step-number">1</span><div><strong>Gerät aufstellen</strong><p>Die lange Seite mit der 1 zeigt zu deinem Sohn. Möglichst steil von oben filmen; das Gerät nicht in den Laufweg stellen.</p></div></div><div class="step" data-stage="1"><span class="step-number">2</span><div><strong>Vier Ballpositionen antippen</strong><p>Lege den Ball nacheinander genau auf 3, 5, 6, 2. Tippe jeweils im Livebild auf die sichtbare Mitte des Balls. Dadurch wird die Perspektive und die Ballhöhe berücksichtigt.</p></div></div><div class="step" data-stage="2"><span class="step-number">3</span><div><strong>Ball bewegen</strong><p>Der grüne Ring sollte den Ball auch beim Rollen umschliessen. Wenn er danebenliegt, passe den Durchmesser oder die Empfindlichkeit an.</p></div></div><div class="step" data-stage="3"><span class="step-number">4</span><div><strong>Zieltest starten</strong><p>Schiebe den Ball zu den aufleuchtenden Zahlen. Es zählt nur die erkannte Ballposition, noch nicht der benutzte Fuss.</p></div></div></div>
+<div class="notice">Wenn das Gerät bewegt wird, muss neu kalibriert werden. Bei einer kurzfristigen Verdeckung durch einen Fuss wartet die App auf den Ball.</div></div>
+</div>
+<div class="stack">
+<div class="panel pad stack"><div class="row between"><h2>Deine Matte</h2><span class="status">6 Zonen</span></div><canvas class="map" id="miniMap" width="480" height="320" aria-label="Schematische Karte: vorne 3, 4, 5; hinten 2, 1, 6"></canvas><p class="map-caption">Schematisch · Spieler steht an der Seite mit Nummer 1</p><div class="stats"><div class="stat"><strong id="ballZone">–</strong><span>Ballzone</span></div><div class="stat"><strong id="trackQuality">–</strong><span>Erkennung</span></div><div class="stat"><strong id="fpsValue">–</strong><span>Bilder/s</span></div></div></div>
+<div class="panel pad stack"><h2>Zieltest</h2><div class="field"><label for="sequence">Bewegungsfolge</label><select id="sequence"><option value="side">Seitlich: 1–2–1–6–1</option><option value="v">Diagonal: 1–3–1–5–1</option><option value="forward">Vor &amp; zurück: 1–4–1</option><option value="all">Alle Zonen: 1–2–1–6–1–3–1–5–1–4–1</option></select></div><div class="field"><label for="rounds">Wiederholungen der Folge</label><select id="rounds"><option value="1">1 Runde</option><option value="2">2 Runden</option><option value="3">3 Runden</option></select></div><div class="target-banner"><div class="target-num" id="targetNumber">1</div><div><strong id="challengeTitle">Ziel 1</strong><p id="challengeText">Nach der Kalibrierung kannst du den Test starten.</p></div></div><div id="sequenceTrail" class="trail"></div><div class="stats"><div class="stat"><strong id="hitCount">0 / 4</strong><span>Erreichte Ziele</span></div><div class="stat"><strong id="timeCount">0:00</strong><span>Testzeit</span></div><div class="stat"><strong id="wrongCount">0</strong><span>Andere Zonen</span></div></div><div class="row"><button id="startChallenge" class="primary" disabled>Test starten</button><button id="stopChallenge" disabled>Beenden</button></div><p class="caption">Der Test zählt bestätigte Nummern in der richtigen Reihenfolge. Er vergibt noch keine Trainingspunkte.</p></div>
+<div class="panel pad stack"><h2>Erkennung nachjustieren</h2><div class="field"><label for="diameter">Ball-Durchmesser (ca.) <strong id="diameterValue" style="color:var(--lime)">20 cm</strong></label><input type="range" id="diameter" min="12" max="26" step="1" value="20"></div><div class="field"><label for="sensitivity">Farbempfindlichkeit <strong id="sensitivityValue" style="color:var(--lime)">Normal</strong></label><input type="range" id="sensitivity" min="0" max="2" step="1" value="1"></div><div class="field"><label for="tolerance">Nähe zur Zielmarkierung <strong id="toleranceValue" style="color:var(--lime)">ca. 10 cm</strong></label><input id="tolerance" type="range" min="6" max="15" step="1" value="10"></div><p class="caption">Die aktuelle Auswertung sucht farbige, ungefähr runde Flächen in erwarteter Ballgrösse. Ähnliche leuchtende Socken und starke Reflexe können die Erkennung irritieren.</p></div>
+</div></div>
+<p class="footer">Ballwerk · Kamera-Prototyp, ohne Bewegungsvideos oder Uploads. Die Nummerierung orientiert sich an den Markierungen eurer Matte.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MAT_W=90,MAT_H=60;
+const zones={3:{x:.10,y:.16},4:{x:.50,y:.16},5:{x:.90,y:.16},2:{x:.10,y:.88},1:{x:.50,y:.88},6:{x:.90,y:.88}};
+const calOrder=[3,5,6,2], seqs={side:[1,2,1,6,1],v:[1,3,1,5,1],forward:[1,4,1],all:[1,2,1,6,1,3,1,5,1,4,1]};
+function fitHomography(from,to){
+ const m=[];for(let i=0;i<4;i++){const {x,y}=from[i],u=to[i].x,v=to[i].y;m.push([x,y,1,0,0,0,-x*u,-y*u,u],[0,0,0,x,y,1,-x*v,-y*v,v])}
+ for(let i=0;i<8;i++){let best=i;for(let j=i+1;j<8;j++)if(Math.abs(m[j][i])>Math.abs(m[best][i]))best=j;if(Math.abs(m[best][i])<1e-10)return null;[m[i],m[best]]=[m[best],m[i]];let d=m[i][i];for(let k=i;k<9;k++)m[i][k]/=d;for(let j=0;j<8;j++)if(j!==i){let f=m[j][i];for(let k=i;k<9;k++)m[j][k]-=f*m[i][k]}}
+ return m.map(r=>r[8]).concat(1);
+}
+function transform(h,p){if(!h)return null;const x=p.x,y=p.y,d=h[6]*x+h[7]*y+1;if(Math.abs(d)<1e-9)return null;return {x:(h[0]*x+h[1]*y+h[2])/d,y:(h[3]*x+h[4]*y+h[5])/d}}
+function validQuad(points){if(points.length!==4)return false;let area=0,sign=0;for(let i=0;i<4;i++){const a=points[i],b=points[(i+1)%4],c=points[(i+2)%4];if(Math.hypot(b.x-a.x,b.y-a.y)<.06)return false;const cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(Math.abs(cross)<.002)return false;if(sign&&Math.sign(cross)!==sign)return false;sign=Math.sign(cross);area+=a.x*b.y-b.x*a.y}return Math.abs(area)/2>.025}
+function distCM(a,b){return Math.hypot((a.x-b.x)*MAT_W,(a.y-b.y)*MAT_H)}
+function nearestZone(p,tolerance=10){if(!p||p.x<-.12||p.x>1.12||p.y<-.16||p.y>1.16)return null;let nearest=null,d=Infinity;for(const id of Object.keys(zones)){let k=distCM(p,zones[id]);if(k<d){d=k;nearest=Number(id)}}return d<=tolerance?nearest:null}
+function makePath(preset,rounds){const base=seqs[preset]||seqs.side, result=[base[0]];for(let n=0;n<rounds;n++)result.push(...base.slice(1));return result}
+function makeChallenge(path){return {path,index:0,hits:0,wrong:0,lastZone:null,lastConfirmed:null,started:null,finished:null,running:true}}
+function acceptZone(c,zone,now){if(!c||!c.running||zone===null||zone===c.lastZone)return null;c.lastZone=zone;let wanted=c.path[c.index];if(wanted===zone){if(c.index===0)c.started=now;else c.hits++;c.index++;c.lastConfirmed=zone;if(c.index===c.path.length){c.running=false;c.finished=now;return 'done'}return c.index===1?'start':'hit'}if(c.index>0&&zone!==c.lastConfirmed){c.wrong++;return 'wrong'}return null}
+// Lightweight color/shape detector. All RGB samples are transient and remain on device.
+function createDetector(w,h,forward,inverse,diameter){
+ const candidates=[],grid=4;
+ for(let y=6;y<h-6;y+=grid)for(let x=6;x<w-6;x+=grid){const p=transform(forward,{x:x/w,y:y/h});if(!p||p.x<-.09||p.x>1.09||p.y<-.12||p.y>1.14)continue;
+  const q=transform(inverse,{x:p.x+diameter/(2*MAT_W),y:p.y}),r=transform(inverse,{x:p.x,y:p.y+diameter/(2*MAT_H)});
+  if(!q||!r)continue;let rX=Math.hypot((q.x-x/w)*w,(q.y-y/h)*h),rY=Math.hypot((r.x-x/w)*w,(r.y-y/h)*h);
+  let rad=clamp(Math.max(rX,rY)*.95,6,Math.min(w,h)*.30);
+  // Reject extreme perspective outside the actual camera frame.
+  if(rad<6||x-rad*.55<1||x+rad*.55>=w-1||y-rad*.55<1||y+rad*.55>=h-1)continue;
+  candidates.push({x,y,rad,world:p});
+ }
+ return {w,h,candidates,mask:new Uint8Array(w*h),kind:new Uint8Array(w*h),integrals:Array.from({length:4},()=>new Int32Array((w+1)*(h+1)))};
+}
+function maskPixel(r,g,b,sensitivity){
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b),delta=mx-mn,sat=mx?delta/mx:0;
+ const satMin=[.37,.28,.19][sensitivity]||.28;if(mx<38||delta<13||sat<satMin)return 0;
+ let hue=mx===r?60*((g-b)/delta):mx===g?60*(2+(b-r)/delta):60*(4+(r-g)/delta);if(hue<0)hue+=360;
+ if(hue<58||hue>328)return 1; // red, orange, yellow, pink
+ if(hue>=220&&hue<=328)return 2; // deep blue and purple
+ if(hue>=58&&hue<146&&sat>.35)return 3; // vivid green
+ if(hue>=188&&hue<220&&sat>.39)return 2; // blue, avoid turquoise field markings
+ return 0;
+}
+function buildMask(d,rgba,sensitivity){
+ const {w,h,mask,kind,integrals}=d,stride=w+1;
+ for(let y=0;y<h;y++){let sums=[0,0,0,0];for(let x=0;x<w;x++){const i=y*w+x,j=i*4,k=maskPixel(rgba[j],rgba[j+1],rgba[j+2],sensitivity),v=k?1:0;kind[i]=k;mask[i]=v;const idx=(y+1)*stride+x+1,above=idx-stride;sums[0]+=v;if(k)sums[k]++;for(let n=0;n<4;n++)integrals[n][idx]=integrals[n][above]+sums[n]}}
+}
+function sumRect(d,table,x1,y1,x2,y2){const {w,h}=d,arr=d.integrals[table],a=clamp(Math.round(x1),0,w),b=clamp(Math.round(y1),0,h),c=clamp(Math.round(x2),0,w),e=clamp(Math.round(y2),0,h),s=w+1;
+ return {n:arr[e*s+c]-arr[b*s+c]-arr[e*s+a]+arr[b*s+a],area:Math.max(1,(c-a)*(e-b))}}
+function region(d,table,x,y,r){return sumRect(d,table,x-r,y-r,x+r+1,y+r+1)}
+function coarseScore(d,c,previous){
+ const {x,y,rad:r}=c,inr=r*.70,outR=r*1.32,I=region(d,0,x,y,inr),O=region(d,0,x,y,outR);
+ const density=I.n/I.area,outside=clamp((O.n-I.n)/Math.max(1,O.area-I.area),0,1),contrast=density-outside;
+ if(density<.18||contrast<.025)return -100;
+ const counts=[1,2,3].map(k=>region(d,k,x,y,inr).n/I.area),diversity=counts.filter(v=>v>.055).length;
+ if(diversity===1&&outside>.37)return -100;
+ let continuity=previous?Math.max(0,1-Math.hypot(x-previous.x,y-previous.y)/(r*4))*.065:0;
+ return density*1.15+contrast*.85+(diversity-1)*.13+continuity;
+}
+function circleScore(d,c,rgba){
+ const {x,y,rad:r}=c,{w,h,mask,kind}=d;let inner=0,out=0,contrast=0,n=0,counts=[0,0,0,0],insideN=0;
+ const get=(X,Y)=>{const px=Math.round(X),py=Math.round(Y);if(px<0||py<0||px>=w||py>=h)return -1;return py*w+px};
+ for(let k=0;k<16;k++){const a=k*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);
+   for(const f of [.26,.56,.83]){let ai=get(x+dx*r*f,y+dy*r*f);if(ai>=0){inner+=mask[ai];counts[kind[ai]]++;insideN++}}
+   const ai=get(x+dx*r*.83,y+dy*r*.83),bi=get(x+dx*r*1.18,y+dy*r*1.18);
+   if(ai>=0&&bi>=0){out+=mask[bi];let aa=ai*4,bb=bi*4,diff=(Math.abs(rgba[aa]-rgba[bb])+Math.abs(rgba[aa+1]-rgba[bb+1])+Math.abs(rgba[aa+2]-rgba[bb+2]))/3;contrast+=Math.min(1,diff/80);n++}
+ }
+ if(n<9||insideN<30)return -10;
+ let density=inner/insideN,outer=out/n,edge=contrast/n,diversity=counts.slice(1).filter(v=>v>=3).length;
+ if(density<.17||density-outer<.035||edge<.12)return -10;
+ if(diversity<2)return -10; // A single-color wooden floor or shoe must not be mistaken for this multicolored ball.
+ return density*.78+(density-outer)*.75+edge*.60+(diversity-1)*.15;
+}
+function detectBall(d,rgba,sensitivity=1,previous=null){
+ buildMask(d,rgba,sensitivity);let shortlist=[];
+ for(const c of d.candidates){let score=coarseScore(d,c,previous);if(score<0)continue;if(shortlist.length<30||score>shortlist[shortlist.length-1].score){shortlist.push({c,score});shortlist.sort((a,b)=>b.score-a.score);if(shortlist.length>30)shortlist.pop()}}
+ let best=null;
+ // Refine several independent locations and small radius variations.
+ const tested=[];
+ for(const item of shortlist){if(tested.some(c=>Math.hypot(c.x-item.c.x,c.y-item.c.y)<item.c.rad*.25))continue;tested.push(item.c);
+   for(const scale of [.80,1,1.17])for(const dx of [-2,0,2])for(const dy of [-2,0,2]){
+    const c={x:item.c.x+dx,y:item.c.y+dy,rad:item.c.rad*scale};
+    let score=circleScore(d,c,rgba)+item.score*.25-(Math.abs(scale-1)*.10);
+    if(previous)score+=Math.max(0,1-Math.hypot(c.x-previous.x,c.y-previous.y)/(c.rad*3))*.06;
+    if(!best||score>best.score)best={...c,score}
+   }
+   if(tested.length>=14)break;
+ }
+ const threshold=[1.25,1.04,.88][sensitivity]||1.04;
+ return best&&best.score>=threshold?best:null;
+}
+
+const video=$('cameraVideo'),canvas=$('videoCanvas'),ctx=canvas.getContext('2d'),map=$('miniMap'),mx=map.getContext('2d'),analysis=document.createElement('canvas'),ax=analysis.getContext('2d',{willReadFrequently:true});
+let stream=null,raf=0,epoch=0,activeDevice=null,facing='environment',cal=[],forward=null,inverse=null,detector=null,current=null,lastDetection=null,lastDetectedAt=0,stableFrames=0,lastFrame=0,lastStats=0,frameCounter=0,fps=0;
+let zoneCandidate=null,zoneSince=0,stableZone=null,challenge=null,lastOverlayNow=0,pathPreview=makePath('side',1);
+const styleStatus=(el,text,kind='')=>{el.textContent=text;el.className='status'+(kind?' '+kind:'')};
+const isCalibrated=()=>!!forward&&!!inverse&&cal.length===4;
+const fmt=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.floor(Math.max(0,s)%60)).padStart(2,'0');
+function paintMap(){
+ const w=map.width,h=map.height,pad=23,fw=w-2*pad,fh=h-2*pad-16;
+ const point=p=>({x:pad+p.x*fw,y:pad+p.y*fh});
+ mx.clearRect(0,0,w,h);mx.fillStyle='#111b16';mx.fillRect(0,0,w,h);
+ mx.fillStyle='#18231d';mx.strokeStyle='#54715e';mx.lineWidth=2;mx.beginPath();mx.roundRect(pad,pad,fw,fh,16);mx.fill();mx.stroke();
+ const edges=[[3,4],[4,5],[2,1],[1,6],[3,2],[4,1],[5,6],[3,1],[5,1]];
+ for(const [a,b] of edges){let p=point(zones[a]),q=point(zones[b]);mx.strokeStyle='#407969';mx.lineWidth=5;mx.lineCap='round';mx.beginPath();mx.moveTo(p.x,p.y);mx.lineTo(q.x,q.y);mx.stroke()}
+ const expect=stream&&!isCalibrated()?calOrder[cal.length]:(challenge?.running?challenge.path[challenge.index]:null);
+ for(const id of Object.keys(zones)){const p=point(zones[id]),hot=Number(id)===expect,hit=Number(id)===stableZone;
+ mx.beginPath();mx.arc(p.x,p.y,24,0,Math.PI*2);mx.fillStyle=hot?'#c8fb68':hit?'#427d68':'#293f34';mx.fill();mx.strokeStyle=hot?'#e4ffad':hit?'#8ff5d4':'#79a78d';mx.lineWidth=hot?3:2;mx.stroke();mx.font='800 25px system-ui';mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle=hot?'#18270e':'#ecf6ed';mx.fillText(id,p.x,p.y)}
+ if(current?.world){let p=point(current.world);if(p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h){mx.beginPath();mx.arc(p.x,p.y,12,0,Math.PI*2);mx.fillStyle='#f4f9eb';mx.fill();mx.lineWidth=3;mx.strokeStyle='#7be8cf';mx.stroke();mx.fillStyle='#19332a';mx.beginPath();mx.arc(p.x,p.y,4,0,Math.PI*2);mx.fill()}}
+ mx.textAlign='center';mx.font='700 12px system-ui';mx.fillStyle='#9fb8a5';mx.fillText('SPIELERSEITE',w/2,h-8);
+}
+function setupStatus(){
+ const stage=!stream?0:!isCalibrated()?1:(challenge?.running||challenge?.finished)?3:2;
+ document.querySelectorAll('[data-stage]').forEach(e=>{let i=Number(e.dataset.stage);e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});
+ $('startChallenge').disabled=!stream||!isCalibrated()||!!challenge?.running;
+ $('stopChallenge').disabled=!challenge?.running;
+ $('stopCam').disabled=!stream;$('resetCal').disabled=!stream;$('switchCam').disabled=!stream;
+ if(!stream){$('calTitle').textContent='Schritt 1: Kamera starten';$('calText').textContent='Der Browser fragt dich nach der Kamerafreigabe. Ton wird nicht erfasst.';return}
+ if(!isCalibrated()){$('calTitle').textContent='Kalibrierung '+(cal.length+1)+' / 4 · Ball auf Nummer '+calOrder[cal.length];$('calText').textContent='Lege den Ball mittig auf die Markierung '+calOrder[cal.length]+'. Tippe dann im Kamerabild auf seine Mitte.';styleStatus($('trackingState'),'Kalibrierung');$('cameraSub').textContent='Tippe jeweils auf den Ball, nicht auf den Mattenrand.';}
+ else{$('calTitle').textContent='Kalibriert · Ball bewegen';$('calText').textContent='Der Ring im Bild zeigt die geschätzte Ballmitte. Wenn er dem Ball zuverlässig folgt, starte den Zieltest.';$('cameraSub').textContent='Ballverfolgung läuft – bleib im sichtbaren Mattenbereich.';}
+ paintMap();
+}
+function challengeUI(now=performance.now()){
+ const c=challenge,path=c?.path||pathPreview,wanted=c?.running?path[c.index]:c?.finished?'✓':path[0];
+ $('targetNumber').textContent=wanted;$('challengeTitle').textContent=c?.finished?'Zieltest abgeschlossen':c?.running?(c.index===0?'Starte bei '+wanted:'Nächstes Ziel: '+wanted):'Ziel '+path[0];
+ $('challengeText').textContent=c?.finished?'Alle Ziele in der richtigen Reihenfolge erreicht.':c?.running?(c.index===0?'Ball zur Nummer 1 führen und kurz halten.':'Rolle den Ball zur Markierung '+wanted+' und halte ihn dort kurz.'):isCalibrated()?'Bereit für den Test.':'Nach der Kalibrierung kannst du den Test starten.';
+ $('hitCount').textContent=(c?.hits||0)+' / '+(path.length-1);$('wrongCount').textContent=c?.wrong||0;
+ $('timeCount').textContent=c?.started!==null&&c?.started!==undefined?fmt(((c.finished??now)-c.started)/1000):'0:00';
+ let key=path.join(',')+'|'+(c?.index??0)+'|'+(c?.running??false);
+ if(key!==$('sequenceTrail').dataset.key){$('sequenceTrail').dataset.key=key;$('sequenceTrail').innerHTML=path.map((id,i)=>'<span class="'+(i<(c?.index||0)?'done':i===(c?.index||0)?'active':'')+'">'+id+'</span>').join('')}
+ $('startChallenge').disabled=!stream||!isCalibrated()||!!c?.running;$('stopChallenge').disabled=!c?.running;$('sequence').disabled=!!c?.running;$('rounds').disabled=!!c?.running;
+}
+function refreshSettings(){const s=+$('sensitivity').value;$('diameterValue').textContent=$('diameter').value+' cm';$('sensitivityValue').textContent=['Streng','Normal','Empfindlich'][s];$('toleranceValue').textContent='ca. '+$('tolerance').value+' cm'}
+function rebuildDetector(){if(!isCalibrated())return;detector=createDetector(analysis.width,analysis.height,forward,inverse,+$('diameter').value);current=null;lastDetection=null;stableFrames=0;zoneCandidate=null;stableZone=null;lastDetectedAt=0}
+function resetCalibration(){cal=[];forward=null;inverse=null;detector=null;current=null;lastDetection=null;lastDetectedAt=0;stableFrames=0;zoneCandidate=null;stableZone=null;challenge=null;$('camError').textContent='';$('ballZone').textContent='–';$('trackQuality').textContent='–';pathPreview=makePath($('sequence').value,+$('rounds').value);setupStatus();challengeUI();paintMap()}
+function errorMessage(msg){$('camError').textContent=msg;styleStatus($('cameraState'),'Kamera nicht verfügbar','warn')}
+async function startCamera(deviceId=null){
+ const myEpoch=++epoch;stopCamera(false);$('startCam').disabled=true;$('startCam').textContent='Kamera wird geöffnet …';$('camError').textContent='';
+ if(!navigator.mediaDevices?.getUserMedia){$('startCam').disabled=false;$('startCam').textContent='Kamera einschalten';errorMessage('Dieser Browser unterstützt hier keinen Kamerazugriff. Öffne die Webseite direkt in Chrome, Safari oder einem anderen Browser mit Kameraberechtigung.');return}
+ let newStream;
+ try{newStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:facing}}),width:{ideal:1280},height:{ideal:720}}});
+ if(myEpoch!==epoch){newStream.getTracks().forEach(t=>t.stop());return}
+ stream=newStream;video.srcObject=stream;await video.play();if(myEpoch!==epoch){newStream.getTracks().forEach(t=>t.stop());return}
+ if(!video.videoWidth){await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(new Error('Kein Videobild')),4000);video.addEventListener('loadedmetadata',()=>{clearTimeout(t);resolve()},{once:true})})}
+ if(myEpoch!==epoch){newStream.getTracks().forEach(t=>t.stop());return}
+ const ratio=video.videoWidth/video.videoHeight;canvas.width=Math.min(900,video.videoWidth);canvas.height=Math.round(canvas.width/ratio);
+ analysis.width=Math.min(320,canvas.width);analysis.height=Math.round(analysis.width/ratio);
+ activeDevice=stream.getVideoTracks()[0]?.getSettings()?.deviceId||null;
+ $('placeholder').hidden=true;canvas.hidden=false;$('liveTag').hidden=false;$('startCam').textContent='Kamera einschalten';$('startCam').disabled=false;
+ styleStatus($('cameraState'),'Kamera aktiv','good');resetCalibration();lastFrame=0;lastStats=performance.now();frameCounter=0;fps=0;raf=requestAnimationFrame(tick);
+ stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(stream===newStream)stopCamera()},{once:true});
+ }catch(e){if(newStream)newStream.getTracks().forEach(t=>t.stop());if(myEpoch!==epoch)return;stopCamera(false);$('startCam').disabled=false;$('startCam').textContent='Kamera einschalten';const message=e.name==='NotAllowedError'?'Kamerazugriff wurde nicht erlaubt. Öffne die Seite direkt im Browser und prüfe die Kamera-Berechtigung.':e.name==='NotFoundError'?'Es wurde keine Kamera gefunden.':e.name==='NotReadableError'?'Die Kamera ist gerade nicht verfügbar (eventuell nutzt eine andere App sie).':'Kamera konnte nicht gestartet werden. Bitte öffne die Seite direkt in deinem Browser.';errorMessage(message)}
+}
+function stopCamera(invalidate=true){
+ if(invalidate)epoch++;if(raf)cancelAnimationFrame(raf);raf=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;canvas.hidden=true;$('placeholder').hidden=false;$('liveTag').hidden=true;styleStatus($('cameraState'),'Kamera aus');styleStatus($('trackingState'),'Nicht gestartet');$('fpsValue').textContent='–';resetCalibration();
+ $('startCam').disabled=false;$('startCam').textContent='Kamera einschalten';
+}
+async function switchCamera(){if(!stream)return;let target=null;try{let cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(cams.length>1){let i=cams.findIndex(c=>c.deviceId===activeDevice);target=cams[(Math.max(-1,i)+1)%cams.length].deviceId}}catch(e){}if(!target)facing=facing==='environment'?'user':'environment';startCamera(target)}
+function pointerPoint(e){const rect=canvas.getBoundingClientRect();const rw=rect.width,rh=rect.height,scale=Math.min(rw/canvas.width,rh/canvas.height),dw=canvas.width*scale,dh=canvas.height*scale;return {x:(e.clientX-rect.left-(rw-dw)/2)/dw,y:(e.clientY-rect.top-(rh-dh)/2)/dh}}
+canvas.addEventListener('pointerdown',e=>{
+ if(!stream||isCalibrated())return;const p=pointerPoint(e);if(p.x<0||p.x>1||p.y<0||p.y>1)return;cal.push(p);
+ if(cal.length===4){if(!validQuad(cal)){cal=[];$('camError').textContent='Die vier Punkte ergeben kein gültiges Mattenrechteck. Bitte erneut die Ballmitte bei 3, 5, 6 und 2 antippen.';setupStatus();return}
+ const dest=calOrder.map(id=>zones[id]);forward=fitHomography(cal,dest);inverse=fitHomography(dest,cal);
+ if(!forward||!inverse){resetCalibration();$('camError').textContent='Die Perspektivberechnung ist fehlgeschlagen. Bitte erneut kalibrieren.';return}
+ $('camError').textContent='';rebuildDetector();styleStatus($('trackingState'),'Ball wird gesucht','warn');}
+ setupStatus();challengeUI();
+});
+function findBall(now){
+ if(!detector||!isCalibrated())return;
+ ax.drawImage(video,0,0,analysis.width,analysis.height);const image=ax.getImageData(0,0,analysis.width,analysis.height);
+ const raw=detectBall(detector,image.data,+$('sensitivity').value,now-lastDetectedAt<650?lastDetection:null);
+ if(raw){const recent=lastDetection&&now-lastDetectedAt<450,near=recent&&Math.hypot(raw.x-lastDetection.x,raw.y-lastDetection.y)<Math.max(raw.rad,lastDetection.rad)*1.8;
+ stableFrames=near?Math.min(8,stableFrames+1):1;const weight=near?.65:1,smoothed={x:near?lastDetection.x*(1-weight)+raw.x*weight:raw.x,y:near?lastDetection.y*(1-weight)+raw.y*weight:raw.y,rad:raw.rad,score:raw.score};
+ lastDetection=smoothed;lastDetectedAt=now;
+ const world=transform(forward,{x:smoothed.x/analysis.width,y:smoothed.y/analysis.height});
+ current=world?{...smoothed,world,stable:stableFrames>=2}:null;
+ const z=current?.stable?nearestZone(world,+$('tolerance').value):null;
+ if(z!==zoneCandidate){zoneCandidate=z;zoneSince=now}
+ if(z!==null&&now-zoneSince>=130)stableZone=z;else stableZone=null;
+ if(stableZone!==null&&stableZone===zoneCandidate&&now-zoneSince>=130&&challenge?.running){acceptZone(challenge,stableZone,now);challengeUI(now)}
+ }else{stableFrames=0;current=null;zoneCandidate=null;zoneSince=now;stableZone=null}
+}
+function drawCamera(){
+ if(video.readyState<2)return;ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ const w=canvas.width,h=canvas.height;
+ ctx.save();ctx.lineWidth=2.5;ctx.font='800 17px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ if(cal.length){ctx.beginPath();cal.forEach((p,i)=>i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h));if(cal.length===4)ctx.closePath();ctx.strokeStyle='#c8fb68';ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([]);
+ cal.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x*w,p.y*h,15,0,Math.PI*2);ctx.fillStyle='#c8fb68';ctx.fill();ctx.strokeStyle='#17290e';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#17290e';ctx.fillText(calOrder[i],p.x*w,p.y*h)})}
+ if(isCalibrated()){
+ const wanted=challenge?.running?challenge.path[challenge.index]:null;
+ for(const id of Object.keys(zones)){const p=transform(inverse,zones[id]);if(!p)continue;let x=p.x*w,y=p.y*h,hot=Number(id)===wanted;ctx.beginPath();ctx.arc(x,y,hot?20:13,0,Math.PI*2);ctx.fillStyle=hot?'#c8fb6870':'#10291e95';ctx.fill();ctx.strokeStyle=hot?'#dcffa0':'#7ce2ca';ctx.lineWidth=hot?4:2;ctx.stroke();ctx.fillStyle=hot?'#ecffba':'#cdece2';ctx.font='800 '+(hot?22:16)+'px system-ui';ctx.fillText(id,x,y)}
+ if(current){const x=current.x/analysis.width*w,y=current.y/analysis.height*h,r=current.rad*w/analysis.width;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=current.stable?'#96ff77':'#ffc681';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke();ctx.font='750 15px system-ui';const label=current.stable?'Ball erkannt':'Ball wird geprüft',tw=ctx.measureText(label).width;ctx.fillStyle='#122519e8';ctx.fillRect(clamp(x-tw/2-8,2,w-tw-18),Math.max(2,y-r-30),tw+16,24);ctx.fillStyle=current.stable?'#c8fb68':'#ffc681';ctx.fillText(label,clamp(x,tw/2+10,w-tw/2-10),Math.max(14,y-r-18));}
+ }
+ ctx.restore();
+}
+function tick(now){
+ if(!stream)return;
+ if(now-lastFrame>=65&&video.readyState>=2){lastFrame=now;frameCounter++;try{findBall(now)}catch(e){$('camError').textContent='Die Bildauswertung konnte nicht fortgesetzt werden. Bitte neu kalibrieren.';current=null;detector=null}
+ drawCamera();paintMap();
+ if(now-lastStats>=600){fps=Math.round(frameCounter*1000/(now-lastStats));frameCounter=0;lastStats=now;$('fpsValue').textContent=fps;
+ if(isCalibrated()){$('ballZone').textContent=stableZone??(current?.stable?'Zwischen':'–');$('trackQuality').textContent=current?.stable?'Stabil':current?'Prüfen':'–';styleStatus($('trackingState'),current?.stable?'Ball erkannt':current?'Unsicher':'Ball nicht erkannt',current?.stable?'good':'warn')}}
+ if(challenge?.running&&now-lastOverlayNow>200){lastOverlayNow=now;challengeUI(now)}
+ }
+ raf=requestAnimationFrame(tick);
+}
+$('startCam').onclick=()=>startCamera();$('stopCam').onclick=()=>stopCamera();$('resetCal').onclick=resetCalibration;$('switchCam').onclick=switchCamera;
+$('diameter').oninput=()=>{refreshSettings();if(isCalibrated())rebuildDetector()};$('sensitivity').oninput=refreshSettings;$('tolerance').oninput=()=>{refreshSettings();stableZone=null;zoneCandidate=null};
+function resetChallenge(){challenge=null;pathPreview=makePath($('sequence').value,+$('rounds').value);challengeUI();paintMap()}
+$('sequence').onchange=resetChallenge;$('rounds').onchange=resetChallenge;
+$('startChallenge').onclick=()=>{if(!stream||!isCalibrated())return;challenge=makeChallenge(makePath($('sequence').value,+$('rounds').value));zoneCandidate=null;stableZone=null;zoneSince=0;setupStatus();challengeUI();paintMap()};
+$('stopChallenge').onclick=()=>{challenge=null;setupStatus();challengeUI();paintMap()};
+
+window.addEventListener('pagehide',()=>stopCamera());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()});
+refreshSettings();setupStatus();challengeUI();paintMap();
+</script>
+<dialog id="pwaHelp" class="pwa-dialog"><h2>Ballwerk installieren</h2><p id="pwaHelpMessage"></p><button id="pwaClose" class="primary">Verstanden</button></dialog></body></html>

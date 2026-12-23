@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Ballwerk – Fußball-Mattentraining",
+  "short_name": "Ballwerk",
+  "description": "Ballgefühl trainieren, eigene Übungspläne, Ballpunkte und Kamera-Test",
+  "lang": "de-CH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#17241c",
+  "categories": ["sports", "education"],
+  "icons": [
+    {"src":"./icons/ballwerk-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/ballwerk-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icons/ballwerk-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Training","short_name":"Training","url":"./index.html"},
+    {"name":"Kamera-Test","short_name":"Kamera","url":"./camera.html"}
+  ]
+}
