@@ -46,8 +46,8 @@
 <div class="panel panel-pad stack"><h2>Bewegung hinzufügen</h2><div><p class="caption">Welcher Fuß?</p><div class="row" style="margin-top:7px"><button id="chooseLeft" style="flex:1;color:var(--orange)">Linker Fuß</button><button id="chooseRight" class="active" style="flex:1;color:var(--cyan)">Rechter Fuß</button></div></div><div class="field"><label for="contact">Ballkontakt</label><select id="contact"><option value="outside">Außenseite</option><option value="inside">Innenseite</option><option value="sole">Sohle</option><option value="tap">Sohlentipp (Ball bleibt liegen)</option><option value="toe">Fußspitze</option></select></div><div><p class="caption">Ziel auf der Matte (oben = vorne, unten = Spielerseite)</p><div class="builder-grid" id="targetGrid" style="margin-top:8px"></div></div><p class="caption" id="draftExplanation"></p><button class="primary" id="appendStep">Bewegung hinzufügen</button><p class="access-note">Tipp: Kehre am Ende zur Nummer 1 zurück, damit die Abfolge ohne Unterbrechung wiederholt werden kann.</p></div>
 </div></section>
 <section id="plyo" class="view" hidden>
-  <div class="intro"><div><div class="eyebrow">Plyometrics &amp; Koordination</div><h1>Sprungtraining</h1><p class="muted">Kleine Sprünge, leise Landungen, gutes Gleichgewicht.</p></div><button class="primary" id="plyoStart">Mitmach-Runde starten</button></div>
-  <div class="plyo-safety notice"><strong>Qualität vor Höhe und Tempo</strong><p>Vorher einige Minuten locker bewegen und aufwärmen. Trainiere auf einer freien, rutschfesten, leicht nachgiebigen Fläche mit einem Erwachsenen. Springe nur niedrig, lande weich, höre bei Schmerzen oder Müdigkeit auf. Keine rutschende Matte, keine Hindernisse. Anfangs 1–2-mal pro Woche mit Erholung dazwischen.</p></div>
+  <div class="intro"><div><div class="eyebrow">Plyometrics &amp; Koordination</div><h1>Sprungtraining &amp; Speed</h1><p class="muted">Kleine Sprünge, leise Landungen, Gleichgewicht und Beschleunigung.</p></div><button class="primary" id="plyoStart">Basisrunde starten</button></div>
+  <div class="plyo-safety notice"><strong>Qualität vor Höhe und Tempo</strong><p>Vorher einige Minuten locker bewegen und aufwärmen. Trainiere auf einer freien, rutschfesten, leicht nachgiebigen Fläche mit einem Erwachsenen. Springe nur niedrig, lande weich, höre bei Schmerzen oder Müdigkeit auf. Keine rutschende Matte oder losen Hindernisse. Box-Sprünge nur auf eine niedrige, feste, rutschfeste Box; Sprints nur draussen mit viel Platz. Anfangs 1–2-mal pro Woche mit Erholung dazwischen.</p></div>
   <div class="layout">
     <div class="panel animation-panel" id="plyoPanel">
       <div class="panel-head"><div><h2 id="plyoName">Landung üben</h2><p class="caption" id="plyoSub">Vorschau · nur anschauen</p></div><span class="chip" id="plyoMode">VORSCHAU</span></div>
@@ -62,8 +62,8 @@
       <div class="controls"><button class="primary" id="plyoToggle">Vorschau anhalten</button><button id="plyoReset">Neustart</button><button id="plyoStop" hidden>Runde beenden</button></div>
     </div>
     <div class="stack">
-      <div class="panel panel-pad stack"><h2>Deine sechs Übungen</h2><p class="caption" id="plyoSessionInfo">Je 4 ruhige Wiederholungen · 35 Sekunden Pause</p><div class="list" id="plyoList"></div></div>
-      <div class="panel panel-pad stack"><h2>Darauf kommt es an</h2><div class="drill-guide"><strong id="plyoFocus"></strong><p id="plyoTip"></p></div><p class="caption">Bei Sprüngen beide Füsse gleichzeitig aufsetzen. Knie folgen den Fussspitzen; Landung kontrollieren, dann erst weitermachen.</p><p class="caption">Abgeschlossene Übungen zählen zu deinen Ballpunkten. Vorschauen und Pausen zählen nicht.</p></div>
+      <div class="panel panel-pad stack"><h2>Basisrunde</h2><p class="caption" id="plyoSessionInfo">Je 4 ruhige Wiederholungen · 35 Sekunden Pause</p><div class="list" id="plyoList"></div></div><div class="panel panel-pad stack"><h2>Speed &amp; Power</h2><p class="caption">Optionale Animationen · mit einem Erwachsenen ausprobieren, statt zusätzliche Sprünge anzuhäufen.</p><div class="list" id="speedList"></div></div>
+      <div class="panel panel-pad stack"><h2>Darauf kommt es an</h2><div class="drill-guide"><strong id="plyoFocus"></strong><p id="plyoTip"></p></div><p class="caption">Knie folgen den Fussspitzen. Bei Sprüngen weich landen. Bei den Speed-Übungen zählt die Qualität, nicht die Anzahl.</p><p class="caption">Abgeschlossene Übungen zählen zu deinen Ballpunkten. Vorschauen und Pausen zählen nicht.</p></div>
     </div>
   </div>
 </section>
@@ -409,7 +409,7 @@ const achievements=[
  {icon:'⚡',name:'30 Minuten Training',desc:'Insgesamt 30 Minuten trainiert',value:t=>Math.floor(t.seconds/60),target:30},
  {icon:'★',name:'Routine gefunden',desc:'Drei Wochenziele erreicht',value:t=>t.awards,target:3},
  {icon:'💎',name:'Vielseitig',desc:'Zehn verschiedene Übungen trainiert',value:t=>t.unique,target:10},
- {icon:'🦘',name:'Leise Landung',desc:'Eine komplette Sprung- und Koordinationsrunde',value:()=>Object.values(progress.days).some(day=>plyoDrills.every(d=>day.drills.includes(d.id)))?1:0,target:1}
+ {icon:'🦘',name:'Leise Landung',desc:'Eine komplette Sprung- und Koordinationsrunde',value:()=>Object.values(progress.days).some(day=>plyoDrills.slice(0,BASE_PLYO_COUNT).every(d=>day.drills.includes(d.id)))?1:0,target:1}
 ];
 function renderProgressSummary(){
  const total=totals(),week=currentWeek(),today=progress.days[dayKey()]||{seconds:0},s=today.seconds;
@@ -469,23 +469,33 @@ const plyoDrills=[
  {id:'plyo-ankle',name:'Mini-Federhüpfer',icon:'↥',kind:'ankle',focus:'Kleine Sprungimpulse',desc:'Ganz niedriger beidbeiniger Hüpfer',tip:'Nur ein paar Zentimeter vom Boden abheben. Lande auf beiden Füssen, federe weich ab und warte bis zur nächsten Wiederholung.'},
  {id:'plyo-vertical',name:'Sprung & Landung',icon:'↑',kind:'vertical',focus:'Kontrollierte Landung',desc:'Kleiner Strecksprung · stehen bleiben',tip:'Geh leicht in die Knie, nimm die Arme mit und springe niedrig gerade nach oben. Lande leise und halte die Position kurz.'},
  {id:'plyo-forward',name:'Vor & zurück',icon:'↕',kind:'forward',focus:'Beidbeinige Sprünge',desc:'Kleiner Sprung über eine gedachte Linie',tip:'Springe mit beiden Füssen ein kleines Stück vorwärts, lande weich und bleibe stehen. Bei der nächsten Wiederholung springst du zurück.'},
- {id:'plyo-side',name:'Seitliche Sprünge',icon:'↔',kind:'side',focus:'Seitliche Kontrolle',desc:'Kleine Sprünge links und rechts',tip:'Springe nur ein kleines Stück seitlich mit beiden Füssen. Lande gemeinsam und halte das Gleichgewicht; wechsle dann die Richtung.'}
+ {id:'plyo-side',name:'Seitliche Sprünge (Lateral Hops)',icon:'↔',kind:'side',focus:'Seitliche Kontrolle',desc:'Kleine Sprünge links und rechts',tip:'Springe nur ein kleines Stück seitlich mit beiden Füssen. Lande gemeinsam und halte das Gleichgewicht; wechsle dann die Richtung.'}
 ];
+const BASE_PLYO_COUNT=plyoDrills.length;
+plyoDrills.push(
+ {id:'speed-pogo',name:'Pogo Jumps',icon:'↟',kind:'pogo',focus:'Reaktive Sprungkraft',desc:'Rhythmische, sehr kleine Sprünge',tip:'Hüpfe mit beiden Füssen ganz niedrig und rhythmisch aus den Sprunggelenken. Knie bleiben weich, Oberkörper aufrecht. Nur kurz üben und erholen.',optional:true,previewMs:4000},
+ {id:'speed-box',name:'Box Jumps',icon:'▱',kind:'box',focus:'Explosivkraft & Landung',desc:'Niedrige Box · hinaufspringen, heruntersteigen',tip:'Nur mit einem Erwachsenen auf eine niedrige, stabile, rutschfeste Box springen. Beidbeinig weich landen, stabil stehen und einzeln heruntersteigen. Keine Möbel benutzen.',optional:true,previewMs:6500},
+ {id:'speed-split',name:'Split Squat Iso',icon:'⏸',kind:'split',focus:'Beinkraft & Stabilität',desc:'Ausfallschritt halten · beide Seiten',tip:'Ein Fuss nach vorne, der andere zurück. Knie und Hüfte leicht beugen, Oberkörper aufrecht halten. Ruhig atmen; aufrichten und Seite wechseln. Die Animation verkürzt die Haltezeit.',optional:true,previewMs:6500},
+ {id:'speed-bulgarian',name:'Bulgarian Split Squat Iso',icon:'⏸',kind:'bulgarian',focus:'Fortgeschrittene Stabilität',desc:'Hinterer Fuss auf niedriger fester Box',tip:'Erst den normalen Ausfallschritt sicher beherrschen. Hinteren Fuss auf eine niedrige feste Box stellen, vorderes Knie stabil halten und ruhig atmen. Die Animation verkürzt die Haltezeit.',optional:true,previewMs:6500},
+ {id:'speed-sprint',name:'Kurzer Antritt (Sprint)',icon:'»',kind:'sprint',focus:'Beschleunigung',desc:'5–10 m draussen · viel Auslauf',tip:'Aus stabilem Schrittstand vorwärts beschleunigen. Arme gegengleich bewegen, erste Schritte kurz und kraftvoll. Nur draussen auf freier, rutschfester Fläche mit Platz zum Auslaufen. Vollständig erholen; die Figur zeigt nur den Antritt.',optional:true,previewMs:4500}
+);
 const PLYO_REPS=4,PLYO_REP_MS=4000,PLYO_REST_MS=35000;
 const plyoCanvas=$('plyoCanvas'),plyoCtx=plyoCanvas.getContext('2d');plyoCtx.scale(1.5,1.5);
 let plyoIndex=0,plyoPreviewElapsed=0,plyoPlaying=true,plyoRun=null,plyoUiKey='',plyoLastCue='';
 function plyoDoneToday(id){return (progress.days[dayKey()]?.drills||[]).includes(id)}
-function plyoRemaining(){return plyoDrills.map((d,i)=>i).filter(i=>!plyoDoneToday(plyoDrills[i].id))}
+function plyoRemaining(){return plyoDrills.map((d,i)=>i).filter(i=>i<BASE_PLYO_COUNT&&!plyoDoneToday(plyoDrills[i].id))}
 function plyoInRun(){return !!plyoRun&&plyoRun.stage!=='done'}
 function plyoSelect(index){if(plyoInRun())return;plyoRun=null;plyoIndex=index;plyoPreviewElapsed=0;plyoPlaying=true;renderPlyo()}
 function renderPlyo(){
  const current=plyoDrills[plyoIndex],remaining=plyoRemaining(),running=plyoInRun();
  $('plyoName').textContent=current.name;$('plyoFocus').textContent=current.focus;$('plyoTip').textContent=current.tip;
  $('plyoStart').disabled=running||!remaining.length;
- $('plyoStart').textContent=!remaining.length?'Heute schon geschafft ✓':remaining.length===plyoDrills.length?'Mitmach-Runde starten':'Mitmach-Runde fortsetzen';
- $('plyoSessionInfo').textContent=(plyoDrills.length-remaining.length)+' / 6 heute geschafft · je 4 Wiederholungen · 35 s Pause';
- $('plyoList').innerHTML=plyoDrills.map((d,i)=>'<button class="exercise '+(i===plyoIndex?'selected':'')+'" data-plyo="'+i+'" '+(running?'disabled':'')+' style="width:100%;text-align:left"><span class="thumb">'+d.icon+'</span><span class="fill"><span class="name">'+esc(d.name)+'</span><span class="desc" style="display:block">'+esc(d.desc)+'</span><span class="level-tag">'+esc(d.focus)+'</span></span>'+(plyoDoneToday(d.id)?'<span class="select-mark">✓</span>':'')+'</button>').join('');
- $('plyoList').querySelectorAll('button').forEach(b=>b.onclick=()=>plyoSelect(+b.dataset.plyo));
+ $('plyoStart').textContent=!remaining.length?'Heute schon geschafft ✓':remaining.length===BASE_PLYO_COUNT?'Basisrunde starten':'Basisrunde fortsetzen';
+ $('plyoSessionInfo').textContent=(BASE_PLYO_COUNT-remaining.length)+' / '+BASE_PLYO_COUNT+' heute geschafft · je 4 Wiederholungen · 35 s Pause';
+ const drillButton=(d,i)=>'<button class="exercise '+(i===plyoIndex?'selected':'')+'" data-plyo="'+i+'" '+(running?'disabled':'')+' style="width:100%;text-align:left"><span class="thumb">'+d.icon+'</span><span class="fill"><span class="name">'+esc(d.name)+'</span><span class="desc" style="display:block">'+esc(d.desc)+'</span><span class="level-tag">'+esc(d.focus)+'</span></span>'+(plyoDoneToday(d.id)?'<span class="select-mark">✓</span>':'')+'</button>';
+ $('plyoList').innerHTML=plyoDrills.slice(0,BASE_PLYO_COUNT).map(drillButton).join('');
+ $('speedList').innerHTML=plyoDrills.slice(BASE_PLYO_COUNT).map((d,i)=>drillButton(d,i+BASE_PLYO_COUNT)).join('');
+ for(const list of ['plyoList','speedList'])$(list).querySelectorAll('button').forEach(b=>b.onclick=()=>plyoSelect(+b.dataset.plyo));
  $('plyoReset').hidden=running;$('plyoStop').hidden=!running;
  plyoUiKey='';updatePlyoUi();drawPlyo();
 }
@@ -510,7 +520,7 @@ function finishPlyoStage(){
 }
 function plyoTick(dt){
  if(plyoPlaying){
-   if(!plyoRun)plyoPreviewElapsed=(plyoPreviewElapsed+dt)%(PLYO_REP_MS*2);
+   if(!plyoRun)plyoPreviewElapsed=(plyoPreviewElapsed+dt)%((plyoDrills[plyoIndex].previewMs||PLYO_REP_MS)*2);
    else if(['countdown','exercise','rest'].includes(plyoRun.stage)){
      plyoRun.remaining=Math.max(0,plyoRun.remaining-dt);
      if(plyoRun.remaining<=0)finishPlyoStage()
@@ -520,10 +530,16 @@ function plyoTick(dt){
 }
 function plyoFrameInfo(){
  const r=plyoRun;let elapsed=!r?plyoPreviewElapsed:r.stage==='exercise'?PLYO_REPS*PLYO_REP_MS-r.remaining:0;
- let rep=Math.min(r?PLYO_REPS-1:1,Math.floor(elapsed/PLYO_REP_MS)),t=clamp((elapsed-rep*PLYO_REP_MS)/PLYO_REP_MS,0,1);
+ const duration=r?PLYO_REP_MS:(plyoDrills[plyoIndex].previewMs||PLYO_REP_MS);
+ let rep=Math.min(r?PLYO_REPS-1:1,Math.floor(elapsed/duration)),t=clamp((elapsed-rep*duration)/duration,0,1);
  return {rep,t}
 }
 function plyoCueFor(kind,t){
+ if(kind==='pogo')return t<.15?['Bereit','Füsse hüftbreit']:t<.8?['Klein & rhythmisch hüpfen','Weiche Knie · kurze Bodenkontakte']:['Pause','Ruhig stehen und erholen'];
+ if(kind==='box')return t<.2?['Vorbereiten','Niedrige sichere Box']:t<.37?['Beidbeinig hinaufspringen','Nicht auf maximale Höhe']:t<.58?['Weich landen & halten','Beide Füsse auf der Box']:t<.93?['Heruntersteigen','Ein Fuss nach dem anderen']:['Bereit','Stabil stehen'];
+ if(kind==='split'||kind==='bulgarian')return t<.2?['Schrittstand','Vorderer Fuss steht fest']:t<.34?['Leicht absenken','Knie stabil · Rücken aufrecht']:t<.8?['Halten & atmen','Ruhig bleiben · nicht wippen']:['Aufrichten','Danach Seite wechseln'];
+ if(kind==='sprint')return t<.22?['Startposition','Leicht nach vorn neigen']:t<.78?['Beschleunigen','Arme gegengleich mitnehmen']:['Auslaufen','Draussen genügend Platz lassen'];
+
  if(kind==='landing')return t<.18?['Bereit','Füsse hüftbreit']:t<.42?['Abfedern','Knie und Hüfte leicht beugen']:t<.78?['Stabil halten','Knie zeigen zu den Zehen']:['Aufrichten','Ruhig zurück zur Startposition'];
  if(kind==='balance')return t<.18?['Bereit','Ruhig stehen']:t<.42?['Kleiner Seit-Schritt','Gewicht auf das Standbein']:t<.73?['Balance halten','Anderen Fuss kurz anheben']:['Zurück','Kontrolliert in die Mitte'];
  if(t<.15)return ['Bereit','Füsse hüftbreit'];
@@ -534,7 +550,7 @@ function plyoCueFor(kind,t){
 }
 function updatePlyoUi(){
  const r=plyoRun,d=plyoDrills[plyoIndex],f=plyoFrameInfo(),stage=r?.stage||'preview';
- let [cue,detail]=plyoCueFor(d.kind,f.t), count=r?stage==='exercise'?(f.rep+1)+' / '+PLYO_REPS:stage==='done'?'✓':stage==='ready'?'Bereit':Math.ceil(r.remaining/1000)+' s':String(PLYO_REPS);
+ let [cue,detail]=plyoCueFor(d.kind,f.t), count=r?stage==='exercise'?(f.rep+1)+' / '+PLYO_REPS:stage==='done'?'✓':stage==='ready'?'Bereit':Math.ceil(r.remaining/1000)+' s':d.optional?'▶':String(PLYO_REPS);
  let overlay='',overlayLabel='';
  if(stage==='countdown'){overlay=String(Math.ceil(r.remaining/1000));overlayLabel='Mach dich bereit!';cue='Gleich geht’s los';detail='Viel Platz und sicherer Stand'}
  if(stage==='rest'){overlay=String(Math.ceil(r.remaining/1000));overlayLabel='Pause · Danach: '+plyoDrills[r.queue[r.index+1]].name;cue='Erholung';detail='Atme ruhig durch. Keine zusätzlichen Sprünge.'}
@@ -548,7 +564,7 @@ function updatePlyoUi(){
  $('plyoMode').textContent=stage==='preview'?'VORSCHAU':stage==='done'?'GESCHAFFT':stage==='rest'?'PAUSE':'MITMACHEN';
  $('plyoSub').textContent=r?'Übung '+(r.index+1)+' / '+r.queue.length+' · '+(stage==='rest'?'Erholung':stage==='done'?'Abgeschlossen':stage==='ready'?'Wenn du bereit bist':'Ruhig mitmachen'):'Vorschau · nur anschauen';
  $('plyoCue').textContent=cue;$('plyoDetail').textContent=detail;$('plyoCount').textContent=count;
- $('plyoCountLabel').textContent=stage==='preview'?'Wiederholungen pro Übung':stage==='exercise'?'Wiederholung':stage==='rest'?'Pause':stage==='done'?'Fertig':'Start';
+ $('plyoCountLabel').textContent=stage==='preview'?(d.optional?'Animation':'Wiederholungen pro Übung'):stage==='exercise'?'Wiederholung':stage==='rest'?'Pause':stage==='done'?'Fertig':'Start';
  $('plyoOverlay').classList.toggle('visible',!!overlay);$('plyoOverlayTitle').textContent=overlay;$('plyoOverlayLabel').textContent=overlayLabel;
  $('plyoToggle').textContent=label;$('plyoReward').hidden=!r;$('plyoReward').textContent=r?'★ '+r.earned+' Punkte · '+r.completed+' Übungen in dieser Runde abgeschlossen':'';
 }
@@ -563,11 +579,39 @@ $('plyoStop').onclick=()=>confirmAction('Runde beenden?','Abgeschlossene Übunge
 $('plyoFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('plyoPanel').requestFullscreen)await $('plyoPanel').requestFullscreen();else showToast('Vollbild wird nicht unterstützt.')}catch(e){showToast('Vollbild ist nicht verfügbar.')}};
 function plyoEase(t,a,b){return smooth((t-a)/(b-a))}
 function plyoPose(kind,t,rep){
- const direction=rep%2===0?1:-1, isJump=!['landing','balance'].includes(kind);
+ const direction=rep%2===0?1:-1, isJump=!['landing','balance','split','bulgarian','sprint'].includes(kind);
  const floorY=304,wide=31;
  let centerX=340,centerY=floorY,air=0,crouch=0,arm=0,lean=0;
- let feet={L:P(centerX-wide,centerY),R:P(centerX+wide,centerY)}, hipShift=0;
- if(kind==='landing'){
+ let feet={L:P(centerX-wide,centerY),R:P(centerX+wide,centerY)}, hipShift=0,hipZ=null,sprintSwing=0;
+ if(kind==='pogo'){
+   const u=clamp((t-.15)/.65,0,1),cycle=(u*5)%1,active=t>=.15&&t<.8;
+   const f=clamp(cycle/.68,0,1);
+   air=active?10*4*f*(1-f):0;crouch=active?5+5*Math.sin(Math.PI*clamp((cycle-.68)/.32,0,1)):0;
+   feet={L:P(centerX-wide,centerY,air),R:P(centerX+wide,centerY,air)};hipZ=243+air-crouch;arm=.12;
+ }else if(kind==='box'){
+   const rise=plyoEase(t,.2,.35),u=clamp((t-.2)/.15,0,1),boxH=32;
+   const upY=mix(350,250,rise),upZ=boxH*rise+40*4*u*(1-u);
+   const first=phaseMix(P(340-wide,250,boxH),P(340-wide,350,0),t,.58,.76,10);
+   const second=phaseMix(P(340+wide,250,boxH),P(340+wide,350,0),t,.76,.93,10);
+   if(t<.58){feet={L:P(340-wide,upY,upZ),R:P(340+wide,upY,upZ)};centerY=upY;air=upZ;}
+   else{feet={L:first,R:second};centerY=(first.y+second.y)/2;air=(first.z+second.z)/2;}
+   crouch=25*plyoEase(t,.04,.14)*(1-plyoEase(t,.14,.2))+30*plyoEase(t,.35,.44)*(1-plyoEase(t,.49,.58))+12*plyoEase(t,.58,.67)*(1-plyoEase(t,.83,.98));
+   arm=.75*plyoEase(t,.15,.28)*(1-plyoEase(t,.47,.65));lean=8;
+ }else if(kind==='split'||kind==='bulgarian'){
+   const front=direction===1?'L':'R',rear=front==='L'?'R':'L',z=kind==='bulgarian'?29:0;
+   feet[front]=P(340+(front==='L'?-23:23),238,0);feet[rear]=P(340+(rear==='L'?-23:23),374,z);
+   const hold=plyoEase(t,.16,.34)*(1-plyoEase(t,.8,.98));
+   centerY=282+10*(1-hold);hipZ=200-51*hold;arm=.12;lean=6;hipShift=direction*-8;
+ }else if(kind==='sprint'){
+   const move=plyoEase(t,.20,.9),stride=clamp((t-.2)/.65,0,1)*6.5,cycle=(stride%1)*2*Math.PI;
+   const running=t>=.2&&t<.85;
+   centerY=365-172*move;lean=34*(1-plyoEase(t,.65,.95))+5;crouch=10*(1-plyoEase(t,.25,.5));
+   for(const side of ['L','R']){
+     const sign=side==='L'?-1:1,ph=cycle+(sign===1?Math.PI:0),step=running?Math.sin(ph):sign*.62*(1-plyoEase(t,.85,.98));
+     feet[side]=P(340+sign*20,centerY+step*60,running?Math.max(0,Math.cos(ph))*38:0);
+   }
+   sprintSwing=running?Math.sin(cycle):.35;arm=.35;hipZ=229-crouch;
+ }else if(kind==='landing'){
    crouch=35*plyoEase(t,.12,.38)*(1-plyoEase(t,.75,.97));
    arm=.68*plyoEase(t,.12,.38)*(1-plyoEase(t,.75,.97));lean=crouch*.5;
  }else if(kind==='balance'){
@@ -589,13 +633,13 @@ function plyoPose(kind,t,rep){
    feet={L:P(centerX-wide,centerY,air),R:P(centerX+wide,centerY,air)};
    arm=-.55*plyoEase(t,.15,.25)*(1-plyoEase(t,.25,.36))+.85*plyoEase(t,.25,.35)*(1-plyoEase(t,.52,.83));lean=crouch*.45;
  }
- const hip=P(centerX+hipShift,centerY+4+lean*.2,218-crouch+air),hips={L:vAdd(hip,P(-29,0)),R:vAdd(hip,P(29,0))};
+ const hip=P(centerX+hipShift,centerY+4+lean*.2,(hipZ===null?218-crouch+air:hipZ)),hips={L:vAdd(hip,P(-29,0)),R:vAdd(hip,P(29,0))};
  const torso=vAdd(hip,P(0,-lean,111)),waist=vMix(hip,torso,.42),shoulders={L:vAdd(torso,P(-41,0)),R:vAdd(torso,P(41,0))},neck=vAdd(torso,P(0,-3,16)),head=vAdd(neck,P(0,-7,32)),legs={},arms={};
  for(const s of ['L','R']){
    const sign=s==='L'?-1:1,foot=feet[s],ankle=vAdd(foot,P(0,7,16)),angle=0;
    legs[s]={hip:hips[s],knee:solveKnee(hips[s],ankle,119,116),ankle,foot,angle};
-   const shoulder=shoulders[s],elbow=vAdd(shoulder,P(sign*(20+Math.max(0,arm)*14),-35*arm+5,-53+Math.max(0,arm)*25));
-   const wrist=vAdd(elbow,P(sign*6,-15-34*arm,-37+Math.abs(arm)*10));
+   const shoulder=shoulders[s],elbow=kind==='sprint'?vAdd(shoulder,P(sign*15,sign*sprintSwing*44,-49)):vAdd(shoulder,P(sign*(20+Math.max(0,arm)*14),-35*arm+5,-53+Math.max(0,arm)*25));
+   const wrist=kind==='sprint'?vAdd(elbow,P(sign*4,-37-sign*sprintSwing*17,14)):vAdd(elbow,P(sign*6,-15-34*arm,-37+Math.abs(arm)*10));
    arms[s]={shoulder,elbow,wrist,hand:vAdd(wrist,P(0,-5,-8))};
  }
  return {feet,hip,hips,torso,waist,shoulders,neck,head,legs,arms,toward:P(0,-1,0),air,isJump}
@@ -605,19 +649,28 @@ function drawPlyo(){
  ctx=plyoCtx;bodyOpacity=.96;
  try{
    const d=plyoDrills[plyoIndex],r=plyoRun,f=plyoFrameInfo(),p=plyoPose(d.kind,f.t,f.rep);
-   const a=radians(-24),e=radians(40);cam={c:Math.cos(a),s:Math.sin(a),se:Math.sin(e),ce:Math.cos(e),scale:.97};
+   const a=radians(['split','bulgarian','box','sprint'].includes(d.kind)?-55:-24),e=radians(40);cam={c:Math.cos(a),s:Math.sin(a),se:Math.sin(e),ce:Math.cos(e),scale:d.kind==='box'?.86:.97};
    ctx.clearRect(0,0,W,H);const g=ctx.createRadialGradient(340,270,35,340,270,420);g.addColorStop(0,'#30473a');g.addColorStop(1,'#13221a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
    floorRect(110,170,460,252,'#1d3026','#466356',1.7);
    for(let y=195;y<422;y+=51)line3(P(115,y),P(565,y),'#40574655',1);
    if(d.kind==='forward')line3(P(170,304),P(510,304),'#abdc87',3,[9,7]);
    if(d.kind==='side')line3(P(340,200),P(340,410),'#abdc87',3,[9,7]);
+   if(d.kind==='sprint'){floorArrow(P(340,390),P(340,180));line3(P(260,375),P(420,375),'#b9e28c',3);}
+   if(d.kind==='box'||d.kind==='bulgarian'){
+     const x=277,y=d.kind==='box'?204:336,w=126,h=d.kind==='box'?85:84,z=d.kind==='box'?32:29;
+     const A=P(x,y,z),B=P(x+w,y,z),C=P(x+w,y+h,z),D=P(x,y+h,z);
+     poly3([A,D,P(x,y+h),P(x,y)],'#56695f','#9db3a3',1.2);
+     poly3([D,C,P(x+w,y+h),P(x,y+h)],'#354c42','#9db3a3',1.2);
+     poly3([A,B,C,D],'#6c8576','#b5d0ae',1.6);
+     for(let i=12;i<h;i+=14)line3(P(x+8,y+i,z+.2),P(x+w-8,y+i,z+.2),'#4c6b5a',1);
+   }
    const sh=project(P(p.hip.x,p.hip.y));oval(sh.x,sh.y+5,43-p.air*.18,16-p.air*.07,'#08171080',null);
    const order=['L','R'].sort((i,j)=>project(p.legs[i].knee).depth-project(p.legs[j].knee).depth);
    const ao=['L','R'].sort((i,j)=>project(p.arms[i].elbow).depth-project(p.arms[j].elbow).depth);
    drawLeg(p.legs[order[0]]);drawLeg(p.legs[order[1]]);
    drawArm(p.arms[ao[0]]);drawTorso(p);drawArm(p.arms[ao[1]]);drawHead(p);
    for(const s of order)drawShoe(p.legs[s],s,false,'none');
-   const cap=d.kind==='landing'||d.kind==='balance'?'OHNE SPRUNG':'KLEIN SPRINGEN · WEICH LANDEN';
+   const cap=({pogo:'KLEIN & RHYTHMISCH HÜPFEN',box:'HINAUFSPRINGEN · HERUNTERSTEIGEN',split:'STABIL HALTEN · RUHIG ATMEN',bulgarian:'STABIL HALTEN · RUHIG ATMEN',sprint:'NUR DRAUSSEN · MIT AUSLAUF',landing:'OHNE SPRUNG',balance:'OHNE SPRUNG'})[d.kind]||'KLEIN SPRINGEN · WEICH LANDEN';
    textAt(cap,340,525,13,'#c6e1cd',800);
  }finally{ctx=previousCtx;cam=previousCam;bodyOpacity=previousOpacity}
 }
