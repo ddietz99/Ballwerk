@@ -28,7 +28,7 @@
 <div class="reward-run" id="runReward" hidden></div><div class="controls"><button class="primary" id="togglePlay">Pause</button><button id="restart">Neustart</button><button id="nextMove">Nächster Schritt</button><span class="grow"></span><label>Tempo <select aria-label="Animationstempo" id="speed"><option value=".6">0,6×</option><option value=".8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label></div>
 </div>
 <div class="stack">
-<div class="panel panel-pad stack"><div class="row between"><h2>Übungen</h2><button class="small" id="createExercise">+ Eigene</button></div><div class="field"><label for="exerciseFilter">Schwierigkeit</label><select id="exerciseFilter"><option value="all">Alle Übungen</option><option value="1">Level 1 · Grundlagen</option><option value="2">Level 2 · Kontrolle</option><option value="3">Level 3 · Kombis</option><option value="custom">Meine Übungen</option></select></div><div class="list exercise-scroll" id="exerciseList"></div></div>
+<div class="panel panel-pad stack"><div class="row between"><h2>Übungen</h2><button class="small" id="createExercise">+ Eigene</button></div><div class="field"><label for="exerciseFilter">Kategorie / Schwierigkeit</label><select id="exerciseFilter"><option value="all">Alle Übungen</option><option value="sole">Sohle · 6 Übungen</option><option value="1">Level 1 · Grundlagen</option><option value="2">Level 2 · Kontrolle</option><option value="3">Level 3 · Kombis</option><option value="custom">Meine Übungen</option></select></div><div class="list exercise-scroll" id="exerciseList"></div></div>
 <div class="panel panel-pad stack"><div class="row between"><h2>Bewegungsfolge</h2><button class="small" id="editExercise">Bearbeiten</button></div><div class="drill-guide"><strong id="drillLevel"></strong><p id="techTip"></p></div><div class="steps" id="stepList"></div><button class="primary" id="startSingle">30 Sekunden trainieren</button><button id="addCurrent">Zum Trainingsplan hinzufügen</button></div>
 </div>
 </div>
@@ -95,6 +95,18 @@ const matRoutes=[['FL','F'],['F','FR'],['L','C'],['C','R'],['FL','L'],['F','C'],
 const legacyTargets={BL:'L',B:'C',BR:'R'};
 const techniques={outside:'Außenseite',inside:'Innenseite',sole:'Sohle',tap:'Sohlentipp',toe:'Fußspitze'}, feet={L:'Links',R:'Rechts'};
 const s=(foot,tech,to)=>({foot,tech,to});
+// The row facing the player is 2 – 1 – 6. Initial moves and repeating loops
+// are explicit so drills that oscillate at the outside marks never teleport.
+const soleSteps=(targets,mode)=>targets.map((to,i)=>({foot:i%2?'L':'R',tech:'sole',to,soleMode:mode,ms:mode==='double'?4200:mode==='turn'?3900:mode==='hold'?3000:2750}));
+const soleDrills=[
+ {id:'sole-1-double',category:'sole',name:'Sohle 1 · Doppelter Trippelschritt',icon:'↔',level:1,start:'C',desc:'1 → 2 → 1 · stoppen, links/rechts trippeln',tip:'Rolle mit der rechten Sohle von 1 zu 2, stoppe mit links. Setze links, dann rechts kurz ab; links kommt zurück auf den Ball und rollt zu 1. Dort stoppt rechts. Wieder rechts–links trippeln, dann von vorne.',steps:soleSteps(['L','C'],'double')},
+ {id:'sole-2-hold',category:'sole',name:'Sohle 2 · Stoppen & halten',icon:'⇄',level:1,start:'C',desc:'1 → 2 → 1 · ohne Trippelschritt',tip:'Rechts rollt zu 2, links stoppt und bleibt auf dem Ball. Linke Sohle rollt zurück zu 1, rechts stoppt und bleibt auf dem Ball. Kein Zwischenschritt; kontrollierter, direkter Wechsel.',steps:soleSteps(['L','C'],'hold')},
+ {id:'sole-3-width',category:'sole',name:'Sohle 3 · Beide Seiten',icon:'↔',level:2,start:'C',desc:'1 → 2 → 1 → 6 → 1',tip:'Wechsle rechte und linke Sohle ab und nutze die ganze Breite. Nach jedem Rollen setzt der rollende Fuss einmal ab; der andere übernimmt. Kein doppelter Trippelschritt.',steps:soleSteps(['L','C','R','C'],'single')},
+ {id:'sole-4-outer',category:'sole',name:'Sohle 4 · Aussenpendel',icon:'⇆',level:2,start:'C',loopStart:1,desc:'1 → 2 → 6 → 2 → 6 → 2 …',tip:'Starte einmal bei 1. Rolle zu 2 und danach zwischen den beiden äusseren Punkten 2 und 6. Die Mitte wird überrollt, dort wird nicht gestoppt. Jeweils einmal absetzen und mit der anderen Sohle übernehmen.',steps:soleSteps(['L','R','L'],'single')},
+ {id:'sole-5-combo',category:'sole',name:'Sohle 5 · Wechsel-Kombi',icon:'〰',level:3,start:'C',loopStart:2,desc:'1 → 2 → 1 → 2 → 6 → 1 → 6 → 2 → 1 …',tip:'Folge der eingeblendeten Nummernfolge. Nach 1–2–1 beginnt die wiederholte Folge 1–2–6–1–6–2–1. Jedes Mal nur den rollenden Fuss einmal absetzen; danach übernimmt die andere Sohle.',steps:soleSteps(['L','C','L','R','C','R','L','C'],'single')},
+ {id:'sole-6-turn',category:'sole',name:'Sohle 6 · Seitlich ziehen & drehen',icon:'⟳',level:3,start:'L',desc:'2 → 6 → 2 · mit dem Körper drehen',tip:'Stell dich an 2 seitlich zur Matte, rechte Seite zur Matte. Zieh den Ball mit der rechten Sohle die lange Linie entlang bis 6. Dreh dich mit, bis links zur Matte zeigt, und stoppe mit links. Zieh ihn mit der linken Sohle zurück zu 2 und drehe dich wieder. Langsam aufnehmen; die Körperansicht zeigt die Drehung.',steps:soleSteps(['R','L'],'turn')}
+];
+
 const defaults=[
 {id:'toe-taps',name:'Sohlentipps',icon:'•',level:1,desc:'Ball bleibt ruhig · links und rechts',tip:'Tippe den Ball abwechselnd ganz leicht mit der vorderen Fußsohle an. Bleib auf dem anderen Fuß im Gleichgewicht; der Ball rollt nicht.',steps:[s('R','tap','C'),s('L','tap','C'),s('R','tap','C'),s('L','tap','C')]},
 {id:'inside-out',name:'Innen–außen',icon:'↔',level:1,desc:'Beide Füße · kleine seitliche Kontakte',tip:'Drück den Ball mit der Außenseite sanft nach außen, dann mit der Innenseite zurück. Lass das Standbein leicht gebeugt.',steps:[s('R','outside','R'),s('R','inside','C'),s('L','outside','L'),s('L','inside','C')]},
@@ -107,7 +119,8 @@ const defaults=[
 {id:'l-turn',name:'L-Bewegung',icon:'└',level:2,desc:'1–2–3–1 und 1–6–5–1',tip:'Führe den Ball mit der Außenseite zur 2, schiebe ihn nach vorne zur 3 und ziehe ihn diagonal mit der Sohle zurück zur 1. Dann auf der rechten Seite wiederholen.',steps:[s('L','outside','L'),s('L','toe','FL'),s('L','sole','C'),s('R','outside','R'),s('R','toe','FR'),s('R','sole','C')]}, 
 {id:'diamond',name:'Dreiecks-Kombi',icon:'△',level:3,desc:'1–3–4–5–1 und zurück gespiegelt',tip:'Spiele von 1 diagonal zu 3, dann entlang der vorderen Linie über 4 zur 5 und mit der Innenseite diagonal zurück zur 1. Danach andersherum. Gehe mit dem Ball mit.',steps:[s('L','outside','FL'),s('L','inside','F'),s('L','inside','FR'),s('R','inside','C'),s('R','outside','FR'),s('R','inside','F'),s('R','inside','FL'),s('L','inside','C')]}, 
 {id:'figure-eight',name:'Achter',icon:'8',level:3,desc:'1–3–2–1–5–6–1 · zwei Schleifen',tip:'Verbinde die linke und rechte Schleife über die 1. Schiebe diagonal nach vorne, ziehe den Ball mit der Sohle zurück und spiele ihn mit der Innenseite zur 1. Kleine Schritte helfen.',steps:[s('L','outside','FL'),s('L','sole','L'),s('L','inside','C'),s('R','outside','FR'),s('R','sole','R'),s('R','inside','C')]}, 
-{id:'zigzag',name:'Zickzack',icon:'〰',level:3,desc:'1–3–4–1–5–4–1 · Diagonalen & Fußwechsel',tip:'Spiele diagonal zur 3, dann nach innen zur 4 und ziehe den Ball zurück zur 1. Wiederhole auf der rechten Seite. Beginne im langsamen Tempo.',steps:[s('L','outside','FL'),s('L','inside','F'),s('R','sole','C'),s('R','outside','FR'),s('R','inside','F'),s('L','sole','C')]}
+{id:'zigzag',name:'Zickzack',icon:'〰',level:3,desc:'1–3–4–1–5–4–1 · Diagonalen & Fußwechsel',tip:'Spiele diagonal zur 3, dann nach innen zur 4 und ziehe den Ball zurück zur 1. Wiederhole auf der rechten Seite. Beginne im langsamen Tempo.',steps:[s('L','outside','FL'),s('L','inside','F'),s('R','sole','C'),s('R','outside','FR'),s('R','inside','F'),s('L','sole','C')]},
+...soleDrills
 ];
 let state={custom:[],plan:[{id:'inside-out',seconds:30},{id:'sole-roll',seconds:30},{id:'pull-push',seconds:30}],name:'Ballgefühl – Basics',rest:10,rounds:2,sound:false,speed:1,selected:'inside-out'};
 const STORE='ballwerk-v1';
@@ -124,16 +137,24 @@ function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');
 function confirmAction(title,message,fn){$('dialogTitle').textContent=title;$('dialogText').textContent=message;const d=$('confirmDialog');$('okConfirm').onclick=()=>{d.close();fn()};$('cancelConfirm').onclick=()=>d.close();if(d.showModal)d.showModal();else if(confirm(message))fn()}
 function showView(name){if(view==='plyo'&&name!=='plyo'&&plyoInRun()){confirmAction('Sprungtraining beenden?','Abgeschlossene Übungen bleiben gutgeschrieben.',()=>{stopPlyo();showView(name)});return}if(run?.stage==='done'&&name!=='practice')stopRun();if(run&&name!=='practice'){confirmAction('Training beenden?','Das laufende Training wird beendet, wenn du zu einer anderen Ansicht wechselst.',()=>{stopRun();showView(name)});return}view=name;document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==name);document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===name));if(name==='training')renderPlan();if(name==='editor')renderEditor();if(name==='rewards')renderRewards();if(name==='plyo')renderPlyo();if(name==='practice'){if(!run&&!draftPreview)active=get(state.selected);renderPractice();updatePlayer(true)}renderProgressSummary();window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-function labelStep(x,from){return feet[x.foot]+' · '+techniques[x.tech]+' · '+drillText(x,from)}
-function stepsWithFrom(e){return e.steps.map((x,i)=>({...x,from:i?e.steps[i-1].to:'C'}))}
+function stepFrom(e,i){return i>0&&e.steps[i-1]?e.steps[i-1].to:(e.start||'C')}
+function nextAnimationIndex(e,i){return i+1<e.steps.length?i+1:(e.loopStart??0)}
+function animationDuration(x){return x?.ms|| (x?.tech==='tap'?850:duration)}
+function exerciseMatches(e,filter){return filter==='all'||(filter==='sole'?e.category==='sole':filter==='custom'?!e.level:String(e.level)===filter)}
+function labelStep(x,from){
+ if(x.soleMode){const op=soleOther(x.foot);let post=x.soleMode==='double'?'trippeln '+op+'–'+x.foot:x.soleMode==='hold'?'halten':x.soleMode==='turn'?'mitdrehen':x.foot+' einmal absetzen';return positions[from].number+' → '+positions[x.to].number+' · '+x.foot+' rollt / '+op+' stoppt · '+post}
+ return feet[x.foot]+' · '+techniques[x.tech]+' · '+drillText(x,from)
+}
+function stepsWithFrom(e){return e.steps.map((x,i)=>({...x,from:stepFrom(e,i)}))}
+
 function iconHTML(x){return '<span class="thumb" aria-hidden="true">'+esc(x.icon)+'</span>'}
-function renderPractice(){let list=$('exerciseList');let filter=$('exerciseFilter').value||'all',filtered=all().filter(e=>filter==='all'||(filter==='custom'?!e.level:String(e.level)===filter));list.innerHTML=filtered.map(x=>'<button class="exercise '+(!draftPreview&&x.id===active.id?'selected':'')+'" data-id="'+esc(x.id)+'" style="width:100%;text-align:left">'+iconHTML(x)+'<span class="fill"><span class="name">'+esc(x.name)+'</span><span class="desc" style="display:block">'+esc(x.desc)+'</span><span class="level-tag">'+esc(levelName(x))+' · '+x.steps.length+' Schritte</span></span>'+(!draftPreview&&x.id===active.id?'<span class="select-mark">✓</span>':'')+'</button>').join('')||'<div class="empty">Hier sind noch keine Übungen vorhanden.</div>';list.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(run?.stage==='done'){stopRun();chooseExercise(b.dataset.id)}else if(run){confirmAction('Training beenden?','Möchtest du das Training verlassen und eine andere Übung ansehen?',()=>{stopRun();chooseExercise(b.dataset.id)})}else chooseExercise(b.dataset.id)});
-$('editExercise').textContent=draftPreview?'Weiter bearbeiten':active.id.startsWith('custom-')?'Bearbeiten':'Kopie bearbeiten';$('addCurrent').disabled=draftPreview||!!run;renderStepList();$('playerTitle').textContent=active.name;$('speed').value=String(speed);refreshDrillGuide()}
+function renderPractice(){let list=$('exerciseList');let filter=$('exerciseFilter').value||'all',filtered=all().filter(e=>exerciseMatches(e,filter));list.innerHTML=filtered.map(x=>'<button class="exercise '+(!draftPreview&&x.id===active.id?'selected':'')+'" data-id="'+esc(x.id)+'" style="width:100%;text-align:left">'+iconHTML(x)+'<span class="fill"><span class="name">'+esc(x.name)+'</span><span class="desc" style="display:block">'+esc(x.desc)+'</span><span class="level-tag">'+esc(levelName(x))+' · '+x.steps.length+' Schritte</span></span>'+(!draftPreview&&x.id===active.id?'<span class="select-mark">✓</span>':'')+'</button>').join('')||'<div class="empty">Hier sind noch keine Übungen vorhanden.</div>';list.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(run?.stage==='done'){stopRun();chooseExercise(b.dataset.id)}else if(run){confirmAction('Training beenden?','Möchtest du das Training verlassen und eine andere Übung ansehen?',()=>{stopRun();chooseExercise(b.dataset.id)})}else chooseExercise(b.dataset.id)});
+$('editExercise').hidden=active.category==='sole';$('editExercise').textContent=draftPreview?'Weiter bearbeiten':active.id.startsWith('custom-')?'Bearbeiten':'Kopie bearbeiten';$('addCurrent').disabled=draftPreview||!!run;renderStepList();$('playerTitle').textContent=active.name;$('speed').value=String(speed);refreshDrillGuide()}
 function renderStepList(){let current=active.steps.length?currentStep%active.steps.length:0;$('stepList').innerHTML=stepsWithFrom(active).map((x,i)=>'<div class="step '+(i===current?'current-step':'')+'"><span class="step-num">'+(i+1)+'</span><i class="foot-dot '+x.foot+'"></i><span>'+esc(labelStep(x,x.from))+'</span></div>').join('')}
-function chooseExercise(id){state.selected=id;persist();active=get(id);draftPreview=false;if($('exerciseFilter').value!=='all'&&($('exerciseFilter').value==='custom'?!!active.level:String(active.level)!==$('exerciseFilter').value))$('exerciseFilter').value='all';resetAnimation();playing=true;renderPractice();updatePlayer(true)}
+function chooseExercise(id){state.selected=id;persist();active=get(id);draftPreview=false;if(!exerciseMatches(active,$('exerciseFilter').value||'all'))$('exerciseFilter').value='all';resetAnimation();playing=true;renderPractice();updatePlayer(true)}
 function resetAnimation(){currentStep=0;animElapsed=0;phase=0;lastUiKey=''}
-function nextStep(){currentStep=(currentStep+1)%active.steps.length;animElapsed=0;phase=0;lastUiKey='';updatePlayer(true)}
-$('goTraining').onclick=()=>showView('training');$('createExercise').onclick=()=>openEditor();$('editExercise').onclick=()=>draftPreview?showView('editor'):openEditor(active);$('addCurrent').onclick=()=>{if(state.plan.length>=100){showToast('Maximal 100 Übungen im Plan.');return}state.plan.push({id:active.id,seconds:30});persist();showToast(active.name+' hinzugefügt')};
+function nextStep(){currentStep=nextAnimationIndex(active,currentStep);animElapsed=0;phase=0;lastUiKey='';updatePlayer(true)}
+$('goTraining').onclick=()=>showView('training');$('createExercise').onclick=()=>openEditor();$('editExercise').onclick=()=>{if(active.category!=='sole')draftPreview?showView('editor'):openEditor(active)};$('addCurrent').onclick=()=>{if(state.plan.length>=100){showToast('Maximal 100 Übungen im Plan.');return}state.plan.push({id:active.id,seconds:30});persist();showToast(active.name+' hinzugefügt')};
 $('togglePlay').onclick=()=>{if(run?.stage==='done'){startRun(run.config);return}playing=!playing;updatePlayer(true)};
 $('restart').onclick=()=>{if(run){if(run.stage==='done')startRun(run.config);else confirmAction('Training neu starten?','Abgeschlossene Übungen bleiben gutgeschrieben.',()=>startRun(run.config))}else{resetAnimation();updatePlayer(true)}};
 $('nextMove').onclick=()=>{if(run){if(run.stage==='done')stopRun();else advanceRun(false);}else nextStep()};
@@ -163,8 +184,8 @@ $('startTraining').onclick=()=>startRun();
 function stopRun(){run=null;draftPreview=false;active=get(state.selected);playing=true;resetAnimation();renderPractice();updatePlayer(true)}
 function setRunStage(stage,ms){run.stage=stage;run.remaining=ms;run.stageDuration=ms;run.lastCount=4;resetAnimation();lastUiKey='';updatePlayer(true)}
 function advanceRun(natural=false){if(!run)return;if(run.stage==='countdown'){setRunStage('exercise',run.queue[run.index].seconds*1000);beep(820)}else if(run.stage==='exercise'){if(natural){const q=run.queue[run.index],r=recordInterval(q.seconds,q.id);run.earned+=r.earned;run.completed++;run.trainSeconds+=q.seconds;if(r.weekly)showToast('Wochenziel erreicht! +'+r.earned+' Punkte');else if(r.dayEarned)showToast('Tagesziel geschafft! +'+r.earned+' Punkte');else showToast(r.earned?'+'+r.earned+' Punkte · Übung abgeschlossen':'Übung abgeschlossen! Stark gemacht.')}if(run.index===run.queue.length-1){setRunStage('done',0);playing=false;beep(900)}else if(run.rest){setRunStage('rest',run.rest*1000);beep(420)}else{run.index++;active=get(run.queue[run.index].id);renderPractice();setRunStage('exercise',run.queue[run.index].seconds*1000);beep(820)}}else if(run.stage==='rest'){run.index++;active=get(run.queue[run.index].id);renderPractice();setRunStage('exercise',run.queue[run.index].seconds*1000);beep(820)}else stopRun()}
-function updatePlayer(force=false){let x=active.steps[currentStep]||active.steps[0];if(!x)return;let from=currentStep?active.steps[currentStep-1].to:'C',stage=run?.stage||'preview',key=[active.id,currentStep,stage,playing,run?.index].join('|');$('playerTitle').textContent=active.name;$('stageMode').textContent=run?run.stage==='done'?'GESCHAFFT':'TRAINING':'VORSCHAU';$('playerSubtitle').textContent=run?'Runde '+run.queue[run.index].round+' · Übung '+(run.index+1)+' / '+run.queue.length:'Vorschau · Endlosschleife';$('activeFoot').textContent=(x.foot==='L'?'Linker Fuß':'Rechter Fuß');$('activeFoot').className='chip '+(x.foot==='L'?'left':'right');$('togglePlay').textContent=stage==='done'?'Noch einmal':playing?'Pause':'Weiter';$('nextMove').textContent=run?stage==='done'?'Beenden':stage==='rest'?'Pause überspringen':stage==='countdown'?'Starten':'Nächste Übung':'Nächster Schritt';$('addCurrent').disabled=!!run||draftPreview;
-if(force||key!==lastUiKey){$('cue').textContent=feet[x.foot]+' · '+techniques[x.tech];$('cueDetail').textContent=drillText(x,from);renderStepList();lastUiKey=key}
+function updatePlayer(force=false){let x=active.steps[currentStep]||active.steps[0];if(!x)return;let from=stepFrom(active,currentStep),stage=run?.stage||'preview',action=x.soleMode?solePhase(x,phase,from):null,highlight=action?.foot||x.foot,key=[active.id,currentStep,stage,playing,run?.index,action?.beat].join('|');$('playerTitle').textContent=active.name;$('stageMode').textContent=run?run.stage==='done'?'GESCHAFFT':'TRAINING':'VORSCHAU';$('playerSubtitle').textContent=run?'Runde '+run.queue[run.index].round+' · Übung '+(run.index+1)+' / '+run.queue.length:'Vorschau · Endlosschleife';$('activeFoot').textContent=(highlight==='L'?'Linker Fuß':'Rechter Fuß');$('activeFoot').className='chip '+(highlight==='L'?'left':'right');$('togglePlay').textContent=stage==='done'?'Noch einmal':playing?'Pause':'Weiter';$('nextMove').textContent=run?stage==='done'?'Beenden':stage==='rest'?'Pause überspringen':stage==='countdown'?'Starten':'Nächste Übung':'Nächster Schritt';$('addCurrent').disabled=!!run||draftPreview;
+if(force||key!==lastUiKey){$('cue').textContent=action?.title||(feet[x.foot]+' · '+techniques[x.tech]);$('cueDetail').textContent=action?.detail||drillText(x,from);renderStepList();lastUiKey=key}
 $('stageOverlay').classList.toggle('visible',['countdown','rest','done'].includes(stage));if(stage==='countdown'){$('overlayTitle').textContent=Math.ceil(run.remaining/1000);$('overlayLabel').textContent='Bereit machen!'}else if(stage==='rest'){$('overlayTitle').textContent=Math.ceil(run.remaining/1000);$('overlayLabel').textContent='Pause · Danach: '+get(run.queue[run.index+1].id).name;$('cue').textContent='Kurze Pause';$('cueDetail').textContent='Atme durch.'}else if(stage==='done'){$('overlayTitle').textContent='✓';$('overlayLabel').textContent=run.completed?'Training geschafft!':'Training beendet';$('cue').textContent=run.completed?'Stark gemacht!':'Bis zum nächsten Mal';$('cueDetail').textContent=run.completed+' von '+run.queue.length+' Übungen abgeschlossen · '+fmtTime(run.trainSeconds)+' Min.'}
 $('runReward').hidden=!run;$('runReward').textContent=run?('★ '+run.earned+' Punkte in diesem Training · '+run.completed+' / '+run.queue.length+' Übungen abgeschlossen'):'';$('startSingle').disabled=!!run||draftPreview;$('timeValue').textContent=run?fmtTime(run.remaining/1000):(currentStep+1)+' / '+active.steps.length;$('timeLabel').textContent=run?stage==='rest'?'Pause':stage==='countdown'?'Start':stage==='done'?'Fertig':'Restzeit':'Bewegung';$('playerProgress').style.width=(run?(stage==='done'?100:100*(1-run.remaining/Math.max(1,run.stageDuration))):100*(currentStep+phase)/active.steps.length)+'%'}
 const canvas=$('pitch');let ctx=canvas.getContext('2d');const W=680,H=590;ctx.scale(1.5,1.5);
@@ -175,17 +196,23 @@ function textAt(t,x,y,size,color,weight=600){ctx.font=weight+' '+size+'px system
 function mix(a,b,t){return a+(b-a)*t}
 function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function drawArrow(a,b){const dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy);if(n<2)return;const ux=dx/n,uy=dy/n, end={x:b.x-ux*26,y:b.y-uy*26};pathLine(a.x+ux*24,a.y+uy*24,end.x,end.y,'#bff36c',4,[10,7]);ctx.beginPath();ctx.moveTo(end.x,end.y);ctx.lineTo(end.x-ux*15-uy*8,end.y-uy*15+ux*8);ctx.lineTo(end.x-ux*15+uy*8,end.y-uy*15-ux*8);ctx.closePath();ctx.fillStyle='#bff36c';ctx.fill()}
-function drawFoot(x,y,angle,side,highlight,tech){const c=side==='L'?'#ffbc78':'#71dce7';ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=highlight?c:'#0008';ctx.shadowBlur=highlight?13:4;ctx.beginPath();ctx.moveTo(-11,25);ctx.bezierCurveTo(-19,21,-18,-8,-17,-18);ctx.bezierCurveTo(-17,-36,-5,-43,4,-41);ctx.bezierCurveTo(17,-39,18,-25,16,-11);ctx.bezierCurveTo(14,2,13,9,13,23);ctx.bezierCurveTo(12,33,-10,35,-11,25);ctx.closePath();ctx.fillStyle=highlight?c:side==='L'?'#9c7859':'#507f84';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#192c25';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(-13,14);ctx.lineTo(13,14);ctx.strokeStyle='#1e4038';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#23413a';ctx.lineWidth=2;for(let k=-20;k<=-2;k+=6){ctx.beginPath();ctx.moveTo(-8,k);ctx.lineTo(8,k-3);ctx.stroke()}if(highlight){if(tech==='inside'||tech==='outside'){let edge=tech==='inside'?(side==='L'?1:-1):(side==='L'?-1:1);ctx.beginPath();ctx.moveTo(edge*16,-22);ctx.quadraticCurveTo(edge*22,-5,edge*15,8);ctx.strokeStyle='#fcffdb';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke()}else if(tech==='toe'){ctx.beginPath();ctx.moveTo(-8,-38);ctx.quadraticCurveTo(0,-45,9,-38);ctx.strokeStyle='#fffbd0';ctx.lineWidth=4;ctx.stroke()}else{circle(0,-6,10,'#fff9c4','#284133',1);textAt('S',0,-6,12,'#203025',900)}}textAt(side==='L'?'L':'R',0,22,13,'#11261d',900);ctx.restore()}
+function drawFoot(x,y,angle,side,highlight,tech){const c=side==='L'?'#ffbc78':'#71dce7';ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=highlight?c:'#0008';ctx.shadowBlur=highlight?13:4;ctx.beginPath();ctx.moveTo(-11,25);ctx.bezierCurveTo(-19,21,-18,-8,-17,-18);ctx.bezierCurveTo(-17,-36,-5,-43,4,-41);ctx.bezierCurveTo(17,-39,18,-25,16,-11);ctx.bezierCurveTo(14,2,13,9,13,23);ctx.bezierCurveTo(12,33,-10,35,-11,25);ctx.closePath();ctx.fillStyle=highlight?c:side==='L'?'#9c7859':'#507f84';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#192c25';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(-13,14);ctx.lineTo(13,14);ctx.strokeStyle='#1e4038';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#23413a';ctx.lineWidth=2;for(let k=-20;k<=-2;k+=6){ctx.beginPath();ctx.moveTo(-8,k);ctx.lineTo(8,k-3);ctx.stroke()}if(highlight){if(tech==='inside'||tech==='outside'){let edge=tech==='inside'?(side==='L'?1:-1):(side==='L'?-1:1);ctx.beginPath();ctx.moveTo(edge*16,-22);ctx.quadraticCurveTo(edge*22,-5,edge*15,8);ctx.strokeStyle='#fcffdb';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke()}else if(tech==='toe'){ctx.beginPath();ctx.moveTo(-8,-38);ctx.quadraticCurveTo(0,-45,9,-38);ctx.strokeStyle='#fffbd0';ctx.lineWidth=4;ctx.stroke()}else if(tech==='sole'||tech==='tap'){circle(0,-6,10,'#fff9c4','#284133',1);textAt('S',0,-6,12,'#203025',900)}}textAt(side==='L'?'L':'R',0,22,13,'#11261d',900);ctx.restore()}
 function drawBall(x,y,rot){ctx.save();ctx.translate(x,y);ctx.shadowColor='#000a';ctx.shadowBlur=9;ctx.shadowOffsetY=3;circle(0,0,17,'#f9faf0','#122b1b',2);ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.rotate(rot);const poly=(cx,cy,r,n,offset=0)=>{ctx.beginPath();for(let i=0;i<n;i++){let t=offset+i*2*Math.PI/n,px=cx+r*Math.sin(t),py=cy-r*Math.cos(t);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fillStyle='#263a31';ctx.fill()};poly(0,0,6.8,5);for(let i=0;i<5;i++){let theta=i*2*Math.PI/5;let px=13*Math.sin(theta),py=-13*Math.cos(theta);poly(px,py,4.1,5,theta);pathLine(6.8*Math.sin(theta),-6.8*Math.cos(theta),px,py,'#7a887f',.8)}ctx.restore()}
-function drawTop(){let x=active.steps[currentStep]||active.steps[0];if(!x)return;const from=currentStep?active.steps[currentStep-1].to:'C',a=positions[from],b=positions[x.to];ctx.clearRect(0,0,W,H);let grad=ctx.createRadialGradient(340,290,60,340,290,410);grad.addColorStop(0,'#243b29');grad.addColorStop(1,'#13241a');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+function drawTop(){let x=active.steps[currentStep]||active.steps[0];if(!x)return;const from=stepFrom(active,currentStep),a=positions[from],b=positions[x.to];ctx.clearRect(0,0,W,H);let grad=ctx.createRadialGradient(340,290,60,340,290,410);grad.addColorStop(0,'#243b29');grad.addColorStop(1,'#13241a');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
 ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=16;roundRect(MAT.x,MAT.y,MAT.w,MAT.h,12);ctx.fillStyle='#151c1b';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#536660';ctx.lineWidth=2;ctx.stroke();ctx.restore();
 for(const [i,j] of matRoutes){const p=positions[i],q=positions[j];pathLine(p.x,p.y,q.x,q.y,'#77b9ad',9);}
 textAt('VORNE',340,61,13,'#c3d7ce',800);textAt('SPIELERSEITE',340,529,13,'#c3d7ce',800);
 for(const [id,p] of Object.entries(positions)){let dest=id===x.to,start=id===from;circle(p.x,p.y,23,dest?'#d2fa8e':start?'#bce5d9':'#e1e6df',dest?'#efffc8':'#283e37',dest?3:1.5);circle(p.x,p.y,4,'#24483c');const ly=p.y+(p.y<MAT.y+MAT.h/2?-32:32);textAt(String(p.number),p.x,ly,16,dest?'#daff9d':'#cce3d9',900);}
 drawArrow(a,b);
-const pose=poseForStep(x,P(a.x,a.y),P(b.x,b.y),phase),ballPos=pose.ball,order=[x.foot==='L'?'R':'L',x.foot],isSole=x.tech==='sole'||x.tech==='tap';
+const pose=poseForStep(x,P(a.x,a.y),P(b.x,b.y),phase),ballPos=pose.ball,order=[soleOther(pose.side),pose.side],isSole=x.tech==='sole'||x.tech==='tap';
+if(x.soleMode==='turn'){
+ const u=P(Math.sin(pose.yaw),-Math.cos(pose.yaw)),p=P(pose.hip.x,pose.hip.y);
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(pose.yaw);ctx.fillStyle='#8cc9bb45';ctx.fillRect(-31,5,62,22);ctx.restore();
+ const tail=P(p.x-u.x*12,p.y-u.y*12),tip=P(p.x+u.x*57,p.y+u.y*57),r=P(-u.y,u.x);
+ pathLine(tail.x,tail.y,tip.x,tip.y,'#d4fa88',3);ctx.beginPath();ctx.moveTo(tip.x,tip.y);ctx.lineTo(tip.x-u.x*13+r.x*6,tip.y-u.y*13+r.y*6);ctx.lineTo(tip.x-u.x*13-r.x*6,tip.y-u.y*13-r.y*6);ctx.closePath();ctx.fillStyle='#d4fa88';ctx.fill();
+}
 if(isSole)drawBall(ballPos.x,ballPos.y,pose.travel*Math.hypot(b.x-a.x,b.y-a.y)/17);
-for(const f of order){const leg=pose.legs[f];drawFoot(leg.foot.x,leg.foot.y,leg.angle,f,f===x.foot,x.tech)}
+for(const f of order){const leg=pose.legs[f];drawFoot(leg.foot.x,leg.foot.y,leg.angle,f,f===pose.side,pose.highlightTech||x.tech)}
 if(isSole){ctx.save();ctx.setLineDash([3,4]);circle(ballPos.x,ballPos.y,17,null,'#e9f5ce',2);ctx.restore()}
 else drawBall(ballPos.x,ballPos.y,pose.travel*Math.hypot(b.x-a.x,b.y-a.y)/17);
 if(pose.engagement>.85&&!isSole)circle(ballPos.x,ballPos.y,22,null,'#e0f6a1aa',1.5);
@@ -206,7 +233,7 @@ const P=(x,y,z=0)=>({x,y,z}), vAdd=(a,b)=>P(a.x+b.x,a.y+b.y,a.z+b.z), vSub=(a,b)
 const radians=a=>a*Math.PI/180;
 let cam;
 function camera(){const a=radians(cameraYaw),e=radians(56);cam={c:Math.cos(a),s:Math.sin(a),se:Math.sin(e),ce:Math.cos(e),scale:.83};}
-function project(p){const x=p.x-340,y=p.y-295, horiz=x*cam.c-y*cam.s,depth=x*cam.s+y*cam.c;return{x:340+horiz*cam.scale,y:350+(depth*cam.se-p.z*cam.ce)*cam.scale,depth:depth*cam.ce+p.z*cam.se}}
+function project(p){const x=p.x-340,y=p.y-295, horiz=x*cam.c-y*cam.s,depth=x*cam.s+y*cam.c;return{x:340+horiz*cam.scale,y:(cam.offsetY??350)+(depth*cam.se-p.z*cam.ce)*cam.scale,depth:depth*cam.ce+p.z*cam.se}}
 function poly3(points,fill,stroke,width=1){ctx.beginPath();points.forEach((v,i)=>{const p=project(v);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
 function line3(a,b,color,width=1,dash=[]){const p=project(a),q=project(b);pathLine(p.x,p.y,q.x,q.y,color,width,dash)}
 function floorCircle(p,r,fill,stroke,width=1){let pts=[];for(let i=0;i<48;i++){let a=i*Math.PI/24;pts.push(P(p.x+r*Math.cos(a),p.y+r*Math.sin(a),p.z||0))}poly3(pts,fill,stroke,width)}
@@ -224,7 +251,107 @@ function contactPose(x,a,b){
  else{angle=Math.atan2(d.x,-d.y);offset=vMul(d,-43)}
  return {angle,offset};
 }
+// Dedicated sole choreography. Each segment ends with its opposite sole in contact,
+// so a continuing drill starts from that exact pose (no reset of feet or ball).
+const soleOther=f=>f==='L'?'R':'L';
+const soleLabel=f=>f==='L'?'Links':'Rechts';
+const soleFull=f=>f==='L'?'Linke':'Rechte';
+const SOLE_PROFILES={
+ double:{rollStart:.07,rollEnd:.41,plantEnd:.51,stopEnd:.59,stopHoldEnd:.67,firstEnd:.78,secondEnd:.89},
+ hold:{rollStart:.08,rollEnd:.54,plantEnd:.65,stopEnd:.79},
+ single:{rollStart:.07,rollEnd:.55,plantEnd:.70,stopEnd:.88},
+ turn:{rollStart:.08,rollEnd:.61,plantEnd:.74,stopEnd:.90}
+};
+function solePhase(x,t,from){
+ const q=SOLE_PROFILES[x.soleMode],f=x.foot,o=soleOther(f),route=positions[from].number+' → '+positions[x.to].number, target=positions[x.to].number;
+ if(t<q.rollEnd)return {foot:f,tech:'sole',title:soleLabel(f)+' · '+(x.soleMode==='turn'?'Ziehen & drehen':'Sohle rollen'),detail:route+(x.soleMode==='turn'?' · Körper mitdrehen':''),beat:'roll'};
+ if(t<q.plantEnd)return {foot:f,tech:'step',title:soleLabel(f)+' · '+(x.soleMode==='single'?'einmal absetzen':'Ball freigeben'),detail:'Ball bleibt auf '+target,beat:'plant'};
+ if(t<q.stopEnd)return {foot:o,tech:'sole',title:soleLabel(o)+' · Sohle zum Ball',detail:'Ball auf '+target+' kontrollieren',beat:'approach'};
+ if(x.soleMode==='double'){
+   if(t<q.stopHoldEnd)return {foot:o,tech:'sole',title:soleLabel(o)+' · Sohle stoppt',detail:'Ball auf '+target+' kurz festhalten',beat:'stop'};
+   if(t<q.firstEnd)return {foot:o,tech:'step',title:soleLabel(o)+' · Trippelschritt 1',detail:'Sohle vom Ball auf den Boden',beat:'step1'};
+   if(t<q.secondEnd)return {foot:f,tech:'step',title:soleLabel(f)+' · Trippelschritt 2',detail:'Kleiner Zwischenschritt ohne Ball',beat:'step2'};
+   return {foot:o,tech:'sole',title:soleLabel(o)+' · zurück auf den Ball',detail:'Bereit für die nächste Rollbewegung',beat:'ready'};
+ }
+ if(x.soleMode==='hold')return {foot:o,tech:'sole',title:soleLabel(o)+' · Ball stoppen & halten',detail:'Ohne Zwischenschritt direkt weiterrollen',beat:'hold'};
+ return {foot:o,tech:'sole',title:soleLabel(o)+' · stoppt & übernimmt',detail:x.soleMode==='turn'?'Seitlich stehen · nächste Richtung':('Ball auf '+target+' · gleich weiterrollen'),beat:'ready'};
+}
+function soleFootOn(ball,yaw){return P(ball.x-Math.sin(yaw)*17,ball.y+Math.cos(yaw)*17,15)}
+function soleGround(ball,side,yaw,turn){
+ const sign=side==='L'?-1:1;
+ if(turn)return P(ball.x-Math.sin(yaw)*38+Math.cos(yaw)*sign*46,ball.y+80+Math.sin(yaw)*sign*10,0);
+ return P(ball.x+sign*49,ball.y+83,0);
+}
+function solePose(x,a,b,t){
+ const mode=x.soleMode,q=SOLE_PROFILES[mode],side=x.foot,other=soleOther(side),turn=mode==='turn';
+ const d=vSub(b,a),travel=smooth((t-q.rollStart)/(q.rollEnd-q.rollStart)),ball=vMix(a,b,travel);
+ const yawStart=turn?(d.x>0?-Math.PI/2:Math.PI/2):0,yawEnd=-yawStart;
+ const shoulderYaw=turn?mix(yawStart,yawEnd,travel):.07*Math.sin(Math.PI*travel)*(side==='L'?-1:1);
+ const contactYaw=turn?shoulderYaw:0;
+ const rollStart=soleFootOn(a,yawStart),rollEnd=soleFootOn(b,yawEnd),
+       gStart=soleGround(a,other,yawStart,turn),gEnd=soleGround(b,side,yawEnd,turn),
+       stop=soleFootOn(b,yawEnd);
+ // The stance foot shifts only as far as needed to allow the sweep; weight transfers
+ // onto the rolling foot when it plants before the opposite sole arrives.
+ const stepSpan=clamp((Math.abs(d.x)-120)/190,.2,1);
+ const midBall=vMix(a,b,turn?.50:.47),midYaw=turn?0:0;
+ const gMid=vMix(gStart,soleGround(midBall,other,midYaw,turn),stepSpan);
+ const supportEnd=Math.min(q.rollEnd*.78,.38),supportStart=.08;
+ const movingSupport=phaseMix(gStart,gMid,t,supportStart,supportEnd,8);
+ let rolling,stopping,angRoll,angStop;
+ if(t<q.rollEnd){
+   rolling=soleFootOn(ball,contactYaw);stopping=movingSupport;
+   angRoll=contactYaw;angStop=turn?mix(yawStart,0,smooth((t-supportStart)/(supportEnd-supportStart))):0;
+ }else if(t<q.plantEnd){
+   rolling=phaseMix(rollEnd,gEnd,t,q.rollEnd,q.plantEnd,7);stopping=gMid;
+   angRoll=yawEnd;angStop=0;
+ }else if(t<q.stopEnd){
+   rolling=gEnd;stopping=phaseMix(gMid,stop,t,q.plantEnd,q.stopEnd,12);
+   angRoll=yawEnd;angStop=turn?mix(0,yawEnd,smooth((t-q.plantEnd)/(q.stopEnd-q.plantEnd))):0;
+ }else{
+   rolling=gEnd;stopping=stop;angRoll=yawEnd;angStop=yawEnd;
+   if(mode==='double'){
+     const stomp=soleGround(b,other,0,false);
+     if(t<q.stopHoldEnd){stopping=stop}
+     else if(t<q.firstEnd){stopping=phaseMix(stop,stomp,t,q.stopHoldEnd,q.firstEnd,9)}
+     else if(t<q.secondEnd){
+       stopping=stomp;
+       // Second small, visible placement: the rolling foot lifts and settles again.
+       const u=clamp((t-q.firstEnd)/(q.secondEnd-q.firstEnd),0,1);
+       rolling=P(gEnd.x+(side==='L'?-1:1)*8*Math.sin(Math.PI*u),gEnd.y+5*Math.sin(Math.PI*u),15*Math.sin(Math.PI*u));
+     }else{stopping=phaseMix(stomp,stop,t,q.secondEnd,1,10)}
+   }
+ }
+ const fts=side==='L'?{L:rolling,R:stopping}:{L:stopping,R:rolling};
+ const angles=side==='L'?{L:angRoll,R:angStop}:{L:angStop,R:angRoll};
+ const turnYaw=turn?shoulderYaw:0,forward=P(Math.sin(turnYaw),-Math.cos(turnYaw)),right=P(Math.cos(turnYaw),Math.sin(turnYaw));
+ const yaw=turn?turnYaw:shoulderYaw,axis=P(Math.cos(yaw),Math.sin(yaw));
+ // Transfer weight smoothly before the next foot lifts, rather than snapping the hip.
+ let weight=mix(.40,.60,smooth((t-(q.plantEnd-.055))/.11));
+ if(mode==='double')weight-=.20*smooth((t-(q.firstEnd-.035))/.07)*(1-smooth((t-(q.secondEnd-.035))/.07));
+ const mid=vMix(stopping,rolling,weight);
+ const span=Math.hypot(rolling.x-stopping.x,rolling.y-stopping.y),crouch=7+clamp((span-70)*.33,0,64);
+ const hip=P(mid.x,mid.y+5,238-crouch);
+ // Let the torso follow the real orientation, with small arm counter-movements.
+ const lean=14,torso=vAdd(hip,P(forward.x*lean,forward.y*lean,111)),waist=vMix(hip,torso,.43);
+ const hips={L:vAdd(hip,vMul(axis,-29)),R:vAdd(hip,vMul(axis,29))};
+ const shoulders={L:vAdd(torso,vMul(axis,-41)),R:vAdd(torso,vMul(axis,41))};
+ const neck=vAdd(torso,P(forward.x*3,forward.y*3,16)),head=vAdd(neck,P(forward.x*6,forward.y*6,32));
+ const legs={},arms={},motion=Math.sin(Math.PI*travel)*(d.x<0?-1:1);
+ for(const f of ['L','R']){
+   const sign=f==='L'?-1:1,ft=fts[f],angle=angles[f],ankle=P(ft.x-Math.sin(angle)*7,ft.y+Math.cos(angle)*7,ft.z+16);
+   legs[f]={hip:hips[f],knee:solveKnee(hips[f],ankle,119,116,forward),ankle,foot:ft,angle};
+   const shoulder=shoulders[f],counter=motion*sign,out=22+Math.abs(counter)*10;
+   const elbow=vAdd(shoulder,P(right.x*sign*out+forward.x*counter*17,right.y*sign*out+forward.y*counter*17,-52+Math.abs(counter)*8));
+   const wrist=vAdd(elbow,P(right.x*sign*11+forward.x*(26-counter*9),right.y*sign*11+forward.y*(26-counter*9),-35));
+   arms[f]={shoulder,elbow,wrist,hand:vAdd(wrist,P(forward.x*4,forward.y*4,-8))};
+ }
+ const from=Object.keys(positions).find(k=>positions[k].x===a.x&&positions[k].y===a.y)||'C',cue=solePhase(x,t,from);
+ return {ball,travel,feet:fts,hip,hips,waist,torso,shoulders,neck,head,legs,arms,side:cue.foot,highlightTech:cue.tech,tech:'sole',engagement:1,toward:forward,yaw:turnYaw};
+}
+
 function poseForStep(x,a,b,t){
+ if(x.soleMode)return solePose(x,a,b,t);
  const side=x.foot,other=side==='L'?'R':'L',dir=vSub(b,a),travel=smooth((t-.29)/.48),ball=vMix(a,b,travel),contact=contactPose(x,a,b);
  const activeStart=neutral(a,side),activeEnd=neutral(b,side),contactStart=vAdd(a,contact.offset),contactEnd=vAdd(b,contact.offset);
  let active,ang;
@@ -265,10 +392,10 @@ function poseForStep(x,a,b,t){
  return {ball,travel,feet,hip,hips,waist,torso,shoulders,neck,head,legs,arms,side,tech:x.tech,engagement,toward};
 }
 // Two-bone inverse kinematics: select the knee bend towards the front of the player.
-function solveKnee(hip,ankle,L1,L2){
+function solveKnee(hip,ankle,L1,L2,forward=P(0,-1,0)){
  const d=vSub(ankle,hip),raw=len(d),u=unit(d),dist=clamp(raw,Math.abs(L1-L2)+.01,L1+L2-.01);
  const along=(L1*L1-L2*L2+dist*dist)/(2*dist),height=Math.sqrt(Math.max(0,L1*L1-along*along));
- const forward=P(0,-1,0),bend=unit(vSub(forward,vMul(u,dot(forward,u))));
+ const bend=unit(vSub(forward,vMul(u,dot(forward,u))));
  return vAdd(vAdd(hip,vMul(u,along)),vMul(bend,height));
 }
 // Projected tapered volume with soft shading along the local cross-section.
@@ -332,12 +459,12 @@ function drawShoe(l,side,selected,tech){
  for(let k=-19;k<=-3;k+=7)line3(local(-8,k,7),local(8,k-1,7),'#29545a',1.5);
  line3(local(-10,15,6),local(10,15,6),'#173d3f',2.7);
  const q=project(local(0,20,8));textAt(side,q.x,q.y,12,'#122b24',900);
- if(selected){const edge=tech==='inside'?(side==='L'?1:-1):(side==='L'?-1:1);if(tech==='inside'||tech==='outside')line3(local(edge*15,-26,8),local(edge*15,4,8),'#fffbd3',3.4);else if(tech==='toe')line3(local(-7,-34,8),local(8,-34,8),'#fffbd3',3.4);else{let a=project(local(0,-7,11));circle(a.x,a.y,6.6,'#fffbd3','#234333');textAt('S',a.x,a.y,10,'#244133',900)}}
+ if(selected){const edge=tech==='inside'?(side==='L'?1:-1):(side==='L'?-1:1);if(tech==='inside'||tech==='outside')line3(local(edge*15,-26,8),local(edge*15,4,8),'#fffbd3',3.4);else if(tech==='toe')line3(local(-7,-34,8),local(8,-34,8),'#fffbd3',3.4);else if(tech==='sole'||tech==='tap'){let a=project(local(0,-7,11));circle(a.x,a.y,6.6,'#fffbd3','#234333');textAt('S',a.x,a.y,10,'#244133',900)}}
 }
 function drawBodyView(){
  let x=active.steps[currentStep]||active.steps[0];if(!x)return;
- const from=currentStep?active.steps[currentStep-1].to:'C',a=P(positions[from].x,positions[from].y),b=P(positions[x.to].x,positions[x.to].y);
- camera();const p=poseForStep(x,a,b,phase);
+ const from=stepFrom(active,currentStep),a=P(positions[from].x,positions[from].y),b=P(positions[x.to].x,positions[x.to].y);
+ camera();if(x.soleMode){cam.scale=.96;cam.offsetY=338}const p=poseForStep(x,a,b,phase);
  ctx.clearRect(0,0,W,H);const grad=ctx.createRadialGradient(340,320,30,340,320,430);grad.addColorStop(0,'#29432f');grad.addColorStop(1,'#13241a');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
  // Same six marks and paths as the real mat, projected onto the floor.
  floorRect(MAT.x,MAT.y,MAT.w,MAT.h,'#151c1b','#536660',2.3);
@@ -357,21 +484,22 @@ function drawBodyView(){
  drawArm(p.arms[armOrder[0]]);drawTorso(p);drawArm(p.arms[armOrder[1]]);drawHead(p);
  // Strong, readable feet & ball stay above the translucent figure.
  floorCircle(P(p.ball.x,p.ball.y,0),16,'#0a1a1490');const ball=project(P(p.ball.x,p.ball.y,16));
- if((x.tech==='sole'||x.tech==='tap')){drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17);for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,x.tech);ctx.save();ctx.setLineDash([3,3]);circle(ball.x,ball.y,17,null,'#e7fac7',2);ctx.restore()}
- else{for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,x.tech);drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17)}
+ if((x.tech==='sole'||x.tech==='tap')){drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17);for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,p.highlightTech||x.tech);ctx.save();ctx.setLineDash([3,3]);circle(ball.x,ball.y,17,null,'#e7fac7',2);ctx.restore()}
+ else{for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,p.highlightTech||x.tech);drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17)}
  if(p.engagement>.85)circle(ball.x,ball.y,21,null,'#e0f6a1aa',1.4);
 }
 function draw(){if(visualMode==='body')drawBodyView();else drawTop()}
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.stage!=='done'){playing=false;updatePlayer(true)}if(document.hidden&&plyoInRun()){plyoPlaying=false;updatePlyoUi()}});
 let frameTime=performance.now();
-function frame(now){let dt=Math.min(100,now-frameTime);frameTime=now;if(view==='practice'&&playing){if(run&&run.stage!=='done'){run.remaining-=dt;if(run.stage==='countdown'){let c=Math.ceil(run.remaining/1000);if(c<run.lastCount&&c>0){run.lastCount=c;beep(520)}}if(run.remaining<=0){advanceRun(true)}}if(!run||run.stage==='exercise'){animElapsed+=dt*speed;const stepDuration=active.steps[currentStep]?.tech==='tap'?850:duration;if(animElapsed>=stepDuration){animElapsed%=stepDuration;currentStep=(currentStep+1)%active.steps.length;lastUiKey=''}phase=animElapsed/(active.steps[currentStep]?.tech==='tap'?850:duration)}}if(view==='practice'){draw();updatePlayer()}else if(view==='plyo')plyoTick(dt);requestAnimationFrame(frame)}
+function frame(now){let dt=Math.min(100,now-frameTime);frameTime=now;if(view==='practice'&&playing){if(run&&run.stage!=='done'){run.remaining-=dt;if(run.stage==='countdown'){let c=Math.ceil(run.remaining/1000);if(c<run.lastCount&&c>0){run.lastCount=c;beep(520)}}if(run.remaining<=0){advanceRun(true)}}if(!run||run.stage==='exercise'){animElapsed+=dt*speed;const stepDuration=animationDuration(active.steps[currentStep]);if(animElapsed>=stepDuration){animElapsed-=stepDuration;currentStep=nextAnimationIndex(active,currentStep);lastUiKey=''}phase=clamp(animElapsed/animationDuration(active.steps[currentStep]),0,1)}}if(view==='practice'){draw();updatePlayer()}else if(view==='plyo')plyoTick(dt);requestAnimationFrame(frame)}
 // Progress is local and deliberately rewards a few short sessions, not endless repetition.
 const timingPlans=[
  {id:'daily-2',name:'2-Minuten-Basics',desc:'Tagestraining · 4 einfache Ballkontakte',rest:10,rounds:1,plan:['toe-taps','inside-out','sole-roll','inside-switch'].map(id=>({id,seconds:30}))},
  {id:'basics',name:'Ballkontrolle – Level 1',desc:'Grundlagen · gleichmäßig beide Füße',rest:10,rounds:2,plan:['toe-taps','inside-out','sole-roll','forward-back'].map(id=>({id,seconds:30}))},
  {id:'control',name:'Beide Füße – Level 2',desc:'Richtungswechsel und saubere Kontakte',rest:10,rounds:2,plan:['inside-switch','pull-push','v-touch','l-turn'].map(id=>({id,seconds:30}))},
- {id:'combo',name:'Kombi-Challenge – Level 3',desc:'V-Bewegung, Dreiecks-Kombi, Achter und Zickzack',rest:10,rounds:2,plan:['v-touch','diamond','figure-eight','zigzag'].map(id=>({id,seconds:35}))}
+ {id:'combo',name:'Kombi-Challenge – Level 3',desc:'V-Bewegung, Dreiecks-Kombi, Achter und Zickzack',rest:10,rounds:2,plan:['v-touch','diamond','figure-eight','zigzag'].map(id=>({id,seconds:35}))},
+ {id:'sole-collection',name:'Sohle – 6 Übungen',desc:'Sohlenrollen, Stoppen, Trippelschritte und Körperdrehung',rest:10,rounds:1,plan:soleDrills.map(d=>({id:d.id,seconds:30}))}
 ];
 const PROGRESS_STORE='ballwerk-progress-v1',ACTIVE_DAY_SECONDS=120,POINTS_CAP=30,DAY_BONUS=15,WEEK_BONUS=50;
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -441,7 +569,7 @@ $('weeklyGoal').onchange=e=>{progress.goal=clamp(Number(e.target.value)||3,2,5);
 $('dailyMission').onclick=()=>{if(run&&run.stage!=='done'){confirmAction('Training wechseln?','Die bisher abgeschlossenen Übungen bleiben gutgeschrieben.',()=>startRun(timingPlans[0]));return}startRun(timingPlans[0])};
 $('rewardTrain').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();startRun(timingPlans[0])};
 $('startSingle').onclick=()=>{if(run||draftPreview)return;startRun({name:active.name,rounds:1,rest:0,plan:[{id:active.id,seconds:30}]})};
-$('exerciseFilter').onchange=()=>renderPractice();
+$('exerciseFilter').onchange=()=>{const f=$('exerciseFilter').value;if(!run&&f==='sole'&&!exerciseMatches(active,f))chooseExercise(soleDrills[0].id);else renderPractice()};
 $('exportProgress').onclick=()=>download(JSON.stringify({format:'ballwerk-progress-v1',progress},null,2),'ballwerk-fortschritt.json','application/json');
 $('importProgress').onclick=()=>$('progressImport').click();
 $('progressImport').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='ballwerk-progress-v1'||!d.progress||typeof d.progress.days!=='object')throw Error();const clean=cleanProgress(d.progress);confirmAction('Fortschritt importieren?','Der bisherige Fortschritt wird durch diesen Sicherungsstand ersetzt.',()=>{progress=clean;saveProgress();renderRewards();showToast('Fortschritt importiert')})}catch(e){showToast('Diese Datei ist keine gültige Ballwerk-Fortschrittssicherung.')}};
