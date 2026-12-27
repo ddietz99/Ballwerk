@@ -120,14 +120,21 @@ const techniques={outside:'Außenseite',inside:'Innenseite',sole:'Sohle',tap:'So
 const s=(foot,tech,to)=>({foot,tech,to});
 // The row facing the player is 2 – 1 – 6. Initial moves and repeating loops
 // are explicit so drills that oscillate at the outside marks never teleport.
-const soleSteps=(targets,mode)=>targets.map((to,i)=>({foot:i%2?'L':'R',tech:'sole',to,soleMode:mode,ms:mode==='double'?4200:mode==='turn'?3900:mode==='hold'?3000:2750}));
+// The push foot follows the direction of the BALL, independent of the index:
+const solePushFoot=(from,to)=>positions[to].x<positions[from].x?'R':'L';
+function soleSteps(start,targets,mode,loopStart=0){
+ const steps=targets.map((to,i)=>({foot:solePushFoot(i?targets[i-1]:start,to),tech:'sole',to,soleMode:mode,ms:mode==='double'?4200:mode==='turn'?3900:mode==='hold'?3000:2750}));
+ // The other foot stops the ball. If the next segment continues in the same
+ // direction, it yields again to the original pushing foot at the mark.
+ return steps.map((step,i)=>({...step,nextFoot:steps[i+1<steps.length?i+1:loopStart].foot}));
+}
 const soleDrills=[
- {id:'sole-1-double',category:'sole',name:'Sohle 1 · Doppelter Trippelschritt',icon:'↔',level:1,start:'C',desc:'1 → 2 → 1 · stoppen, links/rechts trippeln',tip:'Rolle mit der rechten Sohle von 1 zu 2, stoppe mit links. Setze links, dann rechts kurz ab; links kommt zurück auf den Ball und rollt zu 1. Dort stoppt rechts. Wieder rechts–links trippeln, dann von vorne.',steps:soleSteps(['L','C'],'double')},
- {id:'sole-2-hold',category:'sole',name:'Sohle 2 · Stoppen & halten',icon:'⇄',level:1,start:'C',desc:'1 → 2 → 1 · ohne Trippelschritt',tip:'Rechts rollt zu 2, links stoppt und bleibt auf dem Ball. Linke Sohle rollt zurück zu 1, rechts stoppt und bleibt auf dem Ball. Kein Zwischenschritt; kontrollierter, direkter Wechsel.',steps:soleSteps(['L','C'],'hold')},
- {id:'sole-3-width',category:'sole',name:'Sohle 3 · Beide Seiten',icon:'↔',level:2,start:'C',desc:'1 → 2 → 1 → 6 → 1',tip:'Wechsle rechte und linke Sohle ab und nutze die ganze Breite. Nach jedem Rollen setzt der rollende Fuss einmal ab; der andere übernimmt. Kein doppelter Trippelschritt.',steps:soleSteps(['L','C','R','C'],'single')},
- {id:'sole-4-outer',category:'sole',name:'Sohle 4 · Aussenpendel',icon:'⇆',level:2,start:'C',loopStart:1,desc:'1 → 2 → 6 → 2 → 6 → 2 …',tip:'Starte einmal bei 1. Rolle zu 2 und danach zwischen den beiden äusseren Punkten 2 und 6. Die Mitte wird überrollt, dort wird nicht gestoppt. Jeweils einmal absetzen und mit der anderen Sohle übernehmen.',steps:soleSteps(['L','R','L'],'single')},
- {id:'sole-5-combo',category:'sole',name:'Sohle 5 · Wechsel-Kombi',icon:'〰',level:3,start:'C',loopStart:2,desc:'1 → 2 → 1 → 2 → 6 → 1 → 6 → 2 → 1 …',tip:'Folge der eingeblendeten Nummernfolge. Nach 1–2–1 beginnt die wiederholte Folge 1–2–6–1–6–2–1. Jedes Mal nur den rollenden Fuss einmal absetzen; danach übernimmt die andere Sohle.',steps:soleSteps(['L','C','L','R','C','R','L','C'],'single')},
- {id:'sole-6-turn',category:'sole',name:'Sohle 6 · Seitlich ziehen & drehen',icon:'⟳',level:3,start:'L',desc:'2 → 6 → 2 · mit dem Körper drehen',tip:'Stell dich an 2 seitlich zur Matte, rechte Seite zur Matte. Zieh den Ball mit der rechten Sohle die lange Linie entlang bis 6. Dreh dich mit, bis links zur Matte zeigt, und stoppe mit links. Zieh ihn mit der linken Sohle zurück zu 2 und drehe dich wieder. Langsam aufnehmen; die Körperansicht zeigt die Drehung.',steps:soleSteps(['R','L'],'turn')}
+ {id:'sole-1-double',category:'sole',name:'Sohle 1 · Doppelter Trippelschritt',icon:'↔',level:1,start:'C',desc:'1 → 2 → 1 · stoppen, links/rechts trippeln',tip:'Stosse den Ball mit der rechten Sohle kurz von 1 zu 2 an und lass ihn rollen. Links stoppt. Trippelschritt links–rechts; links kommt zurück auf den Ball und stösst ihn zu 1 an. Dort stoppt rechts. Wieder rechts–links trippeln.',steps:soleSteps('C',['L','C'],'double')},
+ {id:'sole-2-hold',category:'sole',name:'Sohle 2 · Stoppen & halten',icon:'⇄',level:1,start:'C',desc:'1 → 2 → 1 · ohne Trippelschritt',tip:'Rechts stösst den Ball zu 2 an und gibt ihn frei, links stoppt und bleibt kurz auf dem Ball. Links stösst ihn zurück zu 1 an, rechts stoppt und hält ihn. Kein Trippelschritt.',steps:soleSteps('C',['L','C'],'hold')},
+ {id:'sole-3-width',category:'sole',name:'Sohle 3 · Beide Seiten',icon:'↔',level:2,start:'C',desc:'1 → 2 → 1 → 6 → 1',tip:'Stosse nach links immer mit rechts an, nach rechts mit links. Die andere Sohle stoppt den frei rollenden Ball. In der Mitte, wenn die Richtung gleich bleibt, übernimmt wieder der bisherige Abstossfuss. Kein doppelter Trippelschritt.',steps:soleSteps('C',['L','C','R','C'],'single')},
+ {id:'sole-4-outer',category:'sole',name:'Sohle 4 · Aussenpendel',icon:'⇆',level:2,start:'C',loopStart:1,desc:'1 → 2 → 6 → 2 → 6 → 2 …',tip:'Starte einmal bei 1. Stosse den Ball zu 2 an und danach zwischen 2 und 6 hin und her. Auf dem ganzen Weg rollt er nach einem kurzen Sohlenkontakt frei; in der Mitte wird nicht gestoppt. Jeweils einmal absetzen, am äusseren Punkt mit der anderen Sohle stoppen.',steps:soleSteps('C',['L','R','L'],'single',1)},
+ {id:'sole-5-combo',category:'sole',name:'Sohle 5 · Wechsel-Kombi',icon:'〰',level:3,start:'C',loopStart:2,desc:'1 → 2 → 1 → 2 → 6 → 1 → 6 → 2 → 1 …',tip:'Folge der Nummernfolge. Nach links stösst rechts an, nach rechts links. Die andere Sohle stoppt am Ziel. Bei gleicher Richtung den Ball wieder dem bisherigen Abstossfuss übergeben. Nur ein Absetzen, kein Trippelschritt.',steps:soleSteps('C',['L','C','L','R','C','R','L','C'],'single',2)},
+ {id:'sole-6-turn',category:'sole',name:'Sohle 6 · Seitlich ziehen & drehen',icon:'⟳',level:3,start:'L',desc:'2 → 6 → 2 · mit dem Körper drehen',tip:'Stell dich an 2 seitlich zur Matte, linke Seite zur Matte. Bewege den Ball mit links kurz an und lass ihn zu 6 rollen. Dreh dich mit und stoppe mit rechts. Rechts stösst den Ball zurück zu 2 an, während du dich zurückdrehst; links stoppt. Die Körperansicht zeigt die Drehung.',steps:soleSteps('L',['R','L'],'turn')}
 ];
 
 const defaults=[
@@ -170,7 +177,7 @@ function nextAnimationIndex(e,i){return i+1<e.steps.length?i+1:(e.loopStart??0)}
 function animationDuration(x){return x?.ms|| (x?.tech==='tap'?850:duration)}
 function exerciseMatches(e,filter){return filter==='all'||(filter==='sole'?e.category==='sole':filter==='custom'?!e.level:String(e.level)===filter)}
 function labelStep(x,from){
- if(x.soleMode){const op=soleOther(x.foot);let post=x.soleMode==='double'?'trippeln '+op+'–'+x.foot:x.soleMode==='hold'?'halten':x.soleMode==='turn'?'mitdrehen':x.foot+' einmal absetzen';return positions[from].number+' → '+positions[x.to].number+' · '+x.foot+' rollt / '+op+' stoppt · '+post}
+ if(x.soleMode){const op=soleOther(x.foot);let post=x.soleMode==='double'?'trippeln '+op+'–'+x.foot:x.soleMode==='hold'?'halten':x.soleMode==='turn'?'mitdrehen':x.nextFoot===x.foot?'erneut '+x.foot+' anstossen':x.foot+' einmal absetzen';return positions[from].number+' → '+positions[x.to].number+' · '+x.foot+' stösst an / '+op+' stoppt · '+post}
  return feet[x.foot]+' · '+techniques[x.tech]+' · '+drillText(x,from)
 }
 function stepsWithFrom(e){return e.steps.map((x,i)=>({...x,from:stepFrom(e,i)}))}
@@ -287,7 +294,7 @@ if(x.soleMode==='turn'){
 }
 if(isSole)drawBall(ballPos.x,ballPos.y,pose.travel*Math.hypot(b.x-a.x,b.y-a.y)/17);
 for(const f of order){const leg=pose.legs[f];drawFoot(leg.foot.x,leg.foot.y,leg.angle,f,f===pose.side,pose.highlightTech||x.tech)}
-if(isSole){ctx.save();ctx.setLineDash([3,4]);circle(ballPos.x,ballPos.y,17,null,'#e9f5ce',2);ctx.restore()}
+if(isSole){if(!x.soleMode||pose.engagement>.85){ctx.save();ctx.setLineDash([3,4]);circle(ballPos.x,ballPos.y,17,null,'#e9f5ce',2);ctx.restore()}}
 else drawBall(ballPos.x,ballPos.y,pose.travel*Math.hypot(b.x-a.x,b.y-a.y)/17);
 if(pose.engagement>.85&&!isSole)circle(ballPos.x,ballPos.y,22,null,'#e0f6a1aa',1.5);
 }
@@ -326,87 +333,121 @@ function contactPose(x,a,b){
  else{angle=Math.atan2(d.x,-d.y);offset=vMul(d,-43)}
  return {angle,offset};
 }
-// Dedicated sole choreography. Each segment ends with its opposite sole in contact,
-// so a continuing drill starts from that exact pose (no reset of feet or ball).
+// Sole choreography: brief push, free roll, opposite foot catches at the mark.
+// End in the exact ready pose for the next actual direction (including loop seams).
 const soleOther=f=>f==='L'?'R':'L';
 const soleLabel=f=>f==='L'?'Links':'Rechts';
 const soleFull=f=>f==='L'?'Linke':'Rechte';
 const SOLE_PROFILES={
- double:{rollStart:.07,rollEnd:.41,plantEnd:.51,stopEnd:.59,stopHoldEnd:.67,firstEnd:.78,secondEnd:.89},
- hold:{rollStart:.08,rollEnd:.54,plantEnd:.65,stopEnd:.79},
- single:{rollStart:.07,rollEnd:.55,plantEnd:.70,stopEnd:.88},
- turn:{rollStart:.08,rollEnd:.61,plantEnd:.74,stopEnd:.90}
+ double:{pushStart:.045,release:.205,plantEnd:.405,arrive:.61,stopHoldEnd:.67,firstEnd:.78,secondEnd:.89},
+ hold:{pushStart:.045,release:.23,plantEnd:.47,arrive:.76},
+ single:{pushStart:.045,release:.22,plantEnd:.43,arrive:.685},
+ turn:{pushStart:.045,release:.23,plantEnd:.45,arrive:.81}
 };
+function soleTravel(q,t){return smooth((t-q.pushStart)/(q.arrive-q.pushStart))}
 function solePhase(x,t,from){
- const q=SOLE_PROFILES[x.soleMode],f=x.foot,o=soleOther(f),route=positions[from].number+' → '+positions[x.to].number, target=positions[x.to].number;
- if(t<q.rollEnd)return {foot:f,tech:'sole',title:soleLabel(f)+' · '+(x.soleMode==='turn'?'Ziehen & drehen':'Sohle rollen'),detail:route+(x.soleMode==='turn'?' · Körper mitdrehen':''),beat:'roll'};
- if(t<q.plantEnd)return {foot:f,tech:'step',title:soleLabel(f)+' · '+(x.soleMode==='single'?'einmal absetzen':'Ball freigeben'),detail:'Ball bleibt auf '+target,beat:'plant'};
- if(t<q.stopEnd)return {foot:o,tech:'sole',title:soleLabel(o)+' · Sohle zum Ball',detail:'Ball auf '+target+' kontrollieren',beat:'approach'};
+ const q=SOLE_PROFILES[x.soleMode],f=x.foot,o=soleOther(f),n=x.nextFoot||o,route=positions[from].number+' → '+positions[x.to].number, target=positions[x.to].number;
+ if(t<q.release)return {foot:f,tech:'sole',title:soleLabel(f)+' · kurz anstossen',detail:route+(x.soleMode==='turn'?' · Körper mitdrehen':''),beat:'push'};
+ if(t<q.plantEnd)return {foot:f,tech:'step',title:soleLabel(f)+' · Ball freigeben',detail:'Ball rollt frei · Fuss absetzen',beat:'release'};
+ if(t<q.arrive)return {foot:o,tech:'step',title:soleLabel(o)+' · zum Ball',detail:'Ball rollt frei bis '+target,beat:'approach'};
  if(x.soleMode==='double'){
    if(t<q.stopHoldEnd)return {foot:o,tech:'sole',title:soleLabel(o)+' · Sohle stoppt',detail:'Ball auf '+target+' kurz festhalten',beat:'stop'};
    if(t<q.firstEnd)return {foot:o,tech:'step',title:soleLabel(o)+' · Trippelschritt 1',detail:'Sohle vom Ball auf den Boden',beat:'step1'};
    if(t<q.secondEnd)return {foot:f,tech:'step',title:soleLabel(f)+' · Trippelschritt 2',detail:'Kleiner Zwischenschritt ohne Ball',beat:'step2'};
-   return {foot:o,tech:'sole',title:soleLabel(o)+' · zurück auf den Ball',detail:'Bereit für die nächste Rollbewegung',beat:'ready'};
+   return {foot:o,tech:'step',title:soleLabel(o)+' · zurück auf den Ball',detail:'Bereit für den nächsten Abstoss',beat:'ready'};
  }
- if(x.soleMode==='hold')return {foot:o,tech:'sole',title:soleLabel(o)+' · Ball stoppen & halten',detail:'Ohne Zwischenschritt direkt weiterrollen',beat:'hold'};
- return {foot:o,tech:'sole',title:soleLabel(o)+' · stoppt & übernimmt',detail:x.soleMode==='turn'?'Seitlich stehen · nächste Richtung':('Ball auf '+target+' · gleich weiterrollen'),beat:'ready'};
+ if(n===f){
+   if(t<.735)return {foot:o,tech:'sole',title:soleLabel(o)+' · Ball stoppen',detail:'Ball auf '+target+' halten',beat:'stop'};
+   if(t<.85)return {foot:o,tech:'step',title:soleLabel(o)+' · Ball freigeben',detail:'Gleiche Richtung: '+soleLabel(f)+' stösst erneut an',beat:'handover'};
+   return {foot:f,tech:'step',title:soleLabel(f)+' · zurück auf den Ball',detail:'Gleiche Richtung · gleicher Abstossfuss',beat:'ready'};
+ }
+ if(x.soleMode==='hold')return {foot:o,tech:'sole',title:soleLabel(o)+' · Ball stoppen & halten',detail:'Ohne Trippelschritt direkt weiter',beat:'hold'};
+ return {foot:o,tech:'sole',title:soleLabel(o)+' · stoppt & übernimmt',detail:x.soleMode==='turn'?'Seitlich stehen · nächste Richtung':('Ball auf '+target+' · bereit zum Abstoss'),beat:'ready'};
 }
 function soleFootOn(ball,yaw){return P(ball.x-Math.sin(yaw)*17,ball.y+Math.cos(yaw)*17,15)}
 function soleGround(ball,side,yaw,turn){
  const sign=side==='L'?-1:1;
- if(turn)return P(ball.x-Math.sin(yaw)*38+Math.cos(yaw)*sign*46,ball.y+80+Math.sin(yaw)*sign*10,0);
- return P(ball.x+sign*49,ball.y+83,0);
+ if(turn)return P(ball.x+Math.sin(yaw)*96+Math.cos(yaw)*sign*46,ball.y+80+Math.sin(yaw)*sign*10,0);
+ // At an outer mark the grounded foot stays further towards the centre.
+ // This gives the next sweep a realistic stride across the 90 cm mat
+ // without extra trippel steps or unnaturally lengthening the legs.
+ const inward=(ball.x<positions.C.x-100&&side==='R')||(ball.x>positions.C.x+100&&side==='L');
+ return P(ball.x+sign*(inward?96:49),ball.y+83,0);
 }
 function solePose(x,a,b,t){
- const mode=x.soleMode,q=SOLE_PROFILES[mode],side=x.foot,other=soleOther(side),turn=mode==='turn';
- const d=vSub(b,a),travel=smooth((t-q.rollStart)/(q.rollEnd-q.rollStart)),ball=vMix(a,b,travel);
- const yawStart=turn?(d.x>0?-Math.PI/2:Math.PI/2):0,yawEnd=-yawStart;
+ const mode=x.soleMode,q=SOLE_PROFILES[mode],side=x.foot,other=soleOther(side),next=x.nextFoot||other,turn=mode==='turn';
+ const d=vSub(b,a),travel=soleTravel(q,t),ball=vMix(a,b,travel);
+ // The foot nearer the mat is the push foot even in the turning exercise:
+ // left to go right, right to go left. The facing angle reverses at the ends.
+ const yawStart=turn?(d.x>0?Math.PI/2:-Math.PI/2):0,yawEnd=-yawStart;
  const shoulderYaw=turn?mix(yawStart,yawEnd,travel):.07*Math.sin(Math.PI*travel)*(side==='L'?-1:1);
- const contactYaw=turn?shoulderYaw:0;
- const rollStart=soleFootOn(a,yawStart),rollEnd=soleFootOn(b,yawEnd),
+ const releaseTravel=soleTravel(q,q.release),releaseBall=vMix(a,b,releaseTravel);
+ const releaseYaw=turn?mix(yawStart,yawEnd,releaseTravel):0;
+ const releaseFoot=soleFootOn(releaseBall,releaseYaw),
        gStart=soleGround(a,other,yawStart,turn),gEnd=soleGround(b,side,yawEnd,turn),
-       stop=soleFootOn(b,yawEnd);
- // The stance foot shifts only as far as needed to allow the sweep; weight transfers
- // onto the rolling foot when it plants before the opposite sole arrives.
- const stepSpan=clamp((Math.abs(d.x)-120)/190,.2,1);
- const midBall=vMix(a,b,turn?.50:.47),midYaw=turn?0:0;
- const gMid=vMix(gStart,soleGround(midBall,other,midYaw,turn),stepSpan);
- const supportEnd=Math.min(q.rollEnd*.78,.38),supportStart=.08;
- const movingSupport=phaseMix(gStart,gMid,t,supportStart,supportEnd,8);
- let rolling,stopping,angRoll,angStop;
- if(t<q.rollEnd){
-   rolling=soleFootOn(ball,contactYaw);stopping=movingSupport;
-   angRoll=contactYaw;angStop=turn?mix(yawStart,0,smooth((t-supportStart)/(supportEnd-supportStart))):0;
+       stop=soleFootOn(b,yawEnd),otherGround=soleGround(b,other,yawEnd,turn);
+ let rolling,stopping,angRoll,angStop,weight;
+ // 1. The first sole pushes for just the early part of the ball's travel.
+ // 2. It leaves the ball and plants BEHIND the rolling ball; the other foot
+ //    waits on the floor until the push foot is stable.
+ // 3. The receiving sole meets the ball at its destination, never follows
+ //    it during the free-roll phase.
+ const swing=(t,a,b)=>smooth((t-a)/(b-a));
+ if(t<q.release){
+   rolling=soleFootOn(ball,turn?shoulderYaw:0);stopping=gStart;
+   angRoll=turn?shoulderYaw:0;angStop=yawStart;weight=.24;
  }else if(t<q.plantEnd){
-   rolling=phaseMix(rollEnd,gEnd,t,q.rollEnd,q.plantEnd,7);stopping=gMid;
-   angRoll=yawEnd;angStop=0;
- }else if(t<q.stopEnd){
-   rolling=gEnd;stopping=phaseMix(gMid,stop,t,q.plantEnd,q.stopEnd,12);
-   angRoll=yawEnd;angStop=turn?mix(0,yawEnd,smooth((t-q.plantEnd)/(q.stopEnd-q.plantEnd))):0;
+   // Retract the foot toward the player, then make a single placement at
+   // the destination. The path is independent of the freely rolling ball.
+   const retreatEnd=mix(q.release,q.plantEnd,.43);
+   const retract=P(mix(releaseFoot.x,gEnd.x,.23),gEnd.y,5);
+   rolling=t<retreatEnd?phaseMix(releaseFoot,retract,t,q.release,retreatEnd,8):phaseMix(retract,gEnd,t,retreatEnd,q.plantEnd,7);
+   stopping=gStart;angRoll=mix(releaseYaw,yawEnd,swing(t,q.release,q.plantEnd));angStop=yawStart;
+   weight=mix(.24,.76,swing(t,q.release,q.plantEnd));
+ }else if(t<q.arrive){
+   rolling=gEnd;
+   stopping=phaseMix(gStart,stop,t,q.plantEnd,q.arrive,12);
+   angRoll=yawEnd;angStop=mix(yawStart,yawEnd,swing(t,q.plantEnd,q.arrive));weight=.76;
  }else{
-   rolling=gEnd;stopping=stop;angRoll=yawEnd;angStop=yawEnd;
+   rolling=gEnd;stopping=stop;angRoll=yawEnd;angStop=yawEnd;weight=.76;
    if(mode==='double'){
-     const stomp=soleGround(b,other,0,false);
      if(t<q.stopHoldEnd){stopping=stop}
-     else if(t<q.firstEnd){stopping=phaseMix(stop,stomp,t,q.stopHoldEnd,q.firstEnd,9)}
+     else if(t<q.firstEnd){stopping=phaseMix(stop,otherGround,t,q.stopHoldEnd,q.firstEnd,9);weight=mix(.76,.24,swing(t,q.stopHoldEnd,q.firstEnd))}
      else if(t<q.secondEnd){
-       stopping=stomp;
-       // Second small, visible placement: the rolling foot lifts and settles again.
+       stopping=otherGround;weight=.24;
        const u=clamp((t-q.firstEnd)/(q.secondEnd-q.firstEnd),0,1);
        rolling=P(gEnd.x+(side==='L'?-1:1)*8*Math.sin(Math.PI*u),gEnd.y+5*Math.sin(Math.PI*u),15*Math.sin(Math.PI*u));
-     }else{stopping=phaseMix(stomp,stop,t,q.secondEnd,1,10)}
+     }else{
+       stopping=phaseMix(otherGround,stop,t,q.secondEnd,1,10);
+       weight=mix(.24,.76,swing(t,q.secondEnd,1));
+     }
+   }else if(next===side){
+     // No automatic left/right alternation at the centre. Let the receiving
+     // foot stop the ball, then place it back on the floor and re-engage the
+     // SAME original pushing sole, ready for the continuing direction.
+     if(t>=.735&&t<.85){stopping=phaseMix(stop,otherGround,t,.735,.85,7);weight=mix(.76,.24,swing(t,.735,.85))}
+     else if(t>=.85){stopping=otherGround;rolling=phaseMix(gEnd,stop,t,.85,1,12);weight=.24}
    }
  }
  const fts=side==='L'?{L:rolling,R:stopping}:{L:stopping,R:rolling};
  const angles=side==='L'?{L:angRoll,R:angStop}:{L:angStop,R:angRoll};
  const turnYaw=turn?shoulderYaw:0,forward=P(Math.sin(turnYaw),-Math.cos(turnYaw)),right=P(Math.cos(turnYaw),Math.sin(turnYaw));
  const yaw=turn?turnYaw:shoulderYaw,axis=P(Math.cos(yaw),Math.sin(yaw));
- // Transfer weight smoothly before the next foot lifts, rather than snapping the hip.
- let weight=mix(.40,.60,smooth((t-(q.plantEnd-.055))/.11));
- if(mode==='double')weight-=.20*smooth((t-(q.firstEnd-.035))/.07)*(1-smooth((t-(q.secondEnd-.035))/.07));
- const mid=vMix(stopping,rolling,weight);
- const span=Math.hypot(rolling.x-stopping.x,rolling.y-stopping.y),crouch=7+clamp((span-70)*.33,0,64);
- const hip=P(mid.x,mid.y+5,238-crouch);
+ // Transfer onto the planted leg; crouch slightly on wider steps.
+ const span=Math.hypot(rolling.x-stopping.x,rolling.y-stopping.y);
+ // A wider stride brings the pelvis between the feet, so neither leg
+ // stretches unnaturally. Keep both ankles within the two-bone IK reach.
+ const balancedWeight=mix(weight,.5,clamp((span-115)/160,0,1));
+ const mid=vMix(stopping,rolling,balancedWeight);
+ const crouch=7+clamp((span-70)*.33,0,73);
+ let height=238-crouch;
+ for(const f of ['L','R']){
+   const sign=f==='L'?-1:1,ft=fts[f],angle=angles[f];
+   const ankleX=ft.x-Math.sin(angle)*7,ankleY=ft.y+Math.cos(angle)*7;
+   const hDist=Math.hypot(mid.x+axis.x*sign*29-ankleX,mid.y+5+axis.y*sign*29-ankleY);
+   height=Math.min(height,ft.z+16+Math.sqrt(Math.max(0,229*229-hDist*hDist)));
+ }
+ const hip=P(mid.x,mid.y+5,height);
  // Let the torso follow the real orientation, with small arm counter-movements.
  const lean=14,torso=vAdd(hip,P(forward.x*lean,forward.y*lean,111)),waist=vMix(hip,torso,.43);
  const hips={L:vAdd(hip,vMul(axis,-29)),R:vAdd(hip,vMul(axis,29))};
@@ -422,7 +463,7 @@ function solePose(x,a,b,t){
    arms[f]={shoulder,elbow,wrist,hand:vAdd(wrist,P(forward.x*4,forward.y*4,-8))};
  }
  const from=Object.keys(positions).find(k=>positions[k].x===a.x&&positions[k].y===a.y)||'C',cue=solePhase(x,t,from);
- return {ball,travel,feet:fts,hip,hips,waist,torso,shoulders,neck,head,legs,arms,side:cue.foot,highlightTech:cue.tech,tech:'sole',engagement:1,toward:forward,yaw:turnYaw};
+ return {ball,travel,feet:fts,hip,hips,waist,torso,shoulders,neck,head,legs,arms,side:cue.foot,highlightTech:cue.tech,tech:'sole',engagement:cue.tech==='sole'?1:0,toward:forward,yaw:turnYaw};
 }
 
 function poseForStep(x,a,b,t){
@@ -562,7 +603,7 @@ function drawBodyView(){
  drawArm(p.arms[armOrder[0]]);drawTorso(p);drawArm(p.arms[armOrder[1]]);drawHead(p);
  // Strong, readable feet & ball stay above the translucent figure.
  floorCircle(P(p.ball.x,p.ball.y,0),16,'#0a1a1490');const ball=project(P(p.ball.x,p.ball.y,16));
- if((x.tech==='sole'||x.tech==='tap')){drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17);for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,p.highlightTech||x.tech);ctx.save();ctx.setLineDash([3,3]);circle(ball.x,ball.y,17,null,'#e7fac7',2);ctx.restore()}
+ if((x.tech==='sole'||x.tech==='tap')){drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17);for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,p.highlightTech||x.tech);if(!x.soleMode||p.engagement>.85){ctx.save();ctx.setLineDash([3,3]);circle(ball.x,ball.y,17,null,'#e7fac7',2);ctx.restore()}}
  else{for(const f of legOrder)drawShoe(p.legs[f],f,f===p.side,p.highlightTech||x.tech);drawBall(ball.x,ball.y,p.travel*len(vSub(b,a))/17)}
  if(p.engagement>.85)circle(ball.x,ball.y,21,null,'#e0f6a1aa',1.4);
 }
